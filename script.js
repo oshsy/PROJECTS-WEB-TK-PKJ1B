@@ -25,7 +25,10 @@ window.resetIntro=function(){try{sessionStorage.removeItem('baIntroSeen')}catch(
 // Menu mobile
 const burger=document.getElementById('burger'),menu=document.getElementById('menu');
 burger.addEventListener('click',()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
-menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');burger.setAttribute('aria-expanded',false)}));
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+  if(window.innerWidth<=900 && a.matches('.has-sub>a')) return;
+  menu.classList.remove('open');burger.setAttribute('aria-expanded',false);
+}));
 
 // Tahun footer
 document.getElementById('year').textContent=new Date().getFullYear();
@@ -67,6 +70,7 @@ form.addEventListener('submit',e=>{
   const text=`Assalamu'alaikum, saya ingin mendaftar SPMB TK BA 'Aisyiyah Pacitan 2026/2027.%0A`+
     `Nama anak: ${g('nama')}%0ATanggal lahir: ${g('lahir')}%0AProgram: ${g('program-pilih')}%0A`+
     `Orang tua/wali: ${g('ortu')}%0AWhatsApp: ${g('hp')}`;
+  if(window.KindergartenDB){KindergartenDB.addPPDB({childName:g('nama'),birthDate:g('lahir'),programClass:g('program-pilih'),parentName:g('ortu'),parentPhone:g('hp')})} // simpan ke admin
   window.open('https://wa.me/6285168603496?text='+encodeURI(text).replace(/%250A/g,'%0A'),'_blank');
   ok.hidden=false;ok.textContent='Terima kasih! WhatsApp panitia terbuka, tinggal tekan kirim.';
   form.reset();
@@ -107,4 +111,22 @@ document.querySelectorAll('.has-sub>a').forEach(a=>a.addEventListener('click',e=
   hero.addEventListener('mouseenter',()=>clearInterval(timer));
   hero.addEventListener('mouseleave',restart);
   restart();
+})();
+
+// Animasi kartu Guru saat masuk viewport (opsional, aman dengan fallback)
+(function(){
+  const cards=document.querySelectorAll('.guru-card');
+  if(!cards.length)return;
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||!('IntersectionObserver' in window))return;
+  document.documentElement.classList.add('has-io');
+  const observer=new IntersectionObserver((entries,obs)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        obs.unobserve(entry.target);
+      }
+    });
+  },{threshold:0.12});
+  cards.forEach(c=>observer.observe(c));
 })();

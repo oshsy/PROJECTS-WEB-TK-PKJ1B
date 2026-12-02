@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendaftaran &amp; Pembayaran PPDB - Bustanul Athfal 'Aisyiyah Pacitan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="images/logo.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extras.css">
+<style>
+  .ppdb-page { padding: 32px 0 72px; }
+  .ppdb-wrap { max-width: 960px; margin: 0 auto; padding: 0 18px; }
+
+  .flow-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .flow-step {
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: .2s;
+  }
+  .flow-step.active { border-color: var(--teal); background: #eaf7f5; }
+  .flow-step.done { border-color: #10b981; background: #ecfdf5; }
+  .flow-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #e2e8f0; color: #334155;
+    font-weight: 900; font-size: .85rem;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .flow-step.active .flow-num { background: var(--teal); color: #fff; }
+  .flow-step.done .flow-num { background: #059669; color: #fff; }
+  .flow-title { font-size: .82rem; font-weight: 900; color: var(--ink); line-height: 1.2; }
+  .flow-sub { font-size: .72rem; color: var(--ink-soft); }
+
+  .ppdb-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #e6efed;
+    padding: 6px;
+    border-radius: 16px;
+    gap: 6px;
+    margin-bottom: 22px;
+  }
+  .ppdb-tab-btn {
+    border: 0;
+    background: transparent;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: .92rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: .2s;
+  }
+  .ppdb-tab-btn.active {
+    background: #fff;
+    color: var(--teal);
+    box-shadow: 0 4px 12px rgba(19,105,95,.12);
+  }
+
+  .ppdb-grid { display: grid; grid-template-columns: 1.32fr 1fr; gap: 22px; align-items: start; }
+  .p-card {
+    background: #fff;
+    border-radius: 22px;
+    padding: 26px;
+    border: 1.5px solid #e2ecea;
+    box-shadow: 0 8px 24px rgba(19,105,95,.06);
+    margin-bottom: 20px;
+  }
+  .p-card-sticky { position: sticky; top: 92px; }
+  .p-card h1 { font-size: 1.42rem; font-weight: 900; color: var(--teal); margin: 8px 0 6px; }
+  .p-card h2 { font-size: 1.2rem; font-weight: 900; color: var(--teal); margin: 6px 0 4px; }
+  .p-lead { font-size: .9rem; color: var(--ink-soft); margin-bottom: 18px; line-height: 1.6; }
+
+  .f-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .f-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .f-group label { font-size: .84rem; font-weight: 800; color: #1e293b; }
+  .f-group input, .f-group select, .f-group textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: .92rem;
+    background: #fff;
+    transition: .2s;
+  }
+  .f-group input[readonly] { background: #f1f5f9; color: #475569; font-weight: 800; }
+  .f-group input:focus, .f-group select:focus, .f-group textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(19,105,95,.14);
+  }
+  .f-hint { font-size: .75rem; color: var(--teal); font-weight: 700; }
+
+  .scheme-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .scheme-card {
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    background: #f8fafc;
+    transition: .2s;
+  }
+  .scheme-card.active {
+    border-color: var(--teal);
+    background: #eaf7f5;
+  }
+  .scheme-card input { display: none; }
+  .scheme-card strong { display: block; font-size: .9rem; color: var(--teal); font-weight: 900; }
+  .scheme-card span { font-size: .78rem; color: var(--ink-soft); line-height: 1.35; display: block; margin-top: 2px; }
+
+  .bank-box {
+    background: #fffbeb;
+    border: 2px dashed #f59e0b;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .bank-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .bank-name { font-size: .86rem; font-weight: 900; color: #92400e; text-transform: uppercase; }
+  .rek-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #fff; border: 1.5px solid #fde68a;
+    padding: 10px 14px; border-radius: 12px; margin-bottom: 6px;
+  }
+  .rek-num { font-size: 1.25rem; font-weight: 900; letter-spacing: 1px; color: var(--teal); }
+  .btn-copy {
+    border: 0; background: var(--teal); color: #fff;
+    padding: 7px 12px; border-radius: 9px;
+    font-family: inherit; font-size: .78rem; font-weight: 800; cursor: pointer;
+  }
+  .btn-copy:hover { opacity: .92; }
+
+    .fee-list { width: 100%; border-collapse: collapse; font-size: .86rem; line-height: 1.45; margin: 12px 0 16px; }
+  .fee-list td { padding: 9px 2px; border-bottom: 1px dashed #cbd5e1; vertical-align: top; color: #334155; }
+  .fee-list td:first-child { padding-right: 12px; }
+  .fee-list td.text-right { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: #0f172a; }
+  .fee-list tr.fee-total td { border-bottom: 0; border-top: 2px solid #cbd5e1; font-weight: 900; font-size: .92rem; color: var(--teal); padding-top: 11px; padding-bottom: 2px; }
+  .text-right { text-align: right; }
+
+  .summary-highlight {
+    background: #eaf7f5;
+    border: 1.5px solid #99f6e4;
+    border-radius: 16px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: .83rem;
+    line-height: 1.4;
+    color: #334155;
+  }
+  .sum-row span { flex: 1; min-width: 0; }
+  .sum-row strong { text-align: right; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .sum-row-total {
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1.5px dashed #99f6e4;
+    align-items: center;
+  }
+  .sum-row-total span { font-weight: 800; font-size: .86rem; color: #0f172a; }
+  .sum-row-total strong { font-size: 1.12rem; font-weight: 900; color: var(--orange); }
+  .sum-row-sub { font-size: .8rem; color: var(--ink-soft); }
+
+  .upload-preview {
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+    background: #f8fafc;
+    margin-bottom: 16px;
+  }
+  .upload-preview img { max-height: 210px; max-width: 100%; border-radius: 10px; display: none; margin: 0 auto; }
+
+  .btn-submit-teal {
+    width: 100%;
+    border: 0;
+    background: var(--teal);
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: .96rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(19,105,95,.22);
+    transition: .2s;
+  }
+  .btn-submit-teal:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .btn-submit-orange { background: var(--orange); box-shadow: 0 6px 16px rgba(232,102,31,.22); }
+
+  .msg-box { padding: 14px 16px; border-radius: 14px; font-size: .88rem; margin: 14px 0; line-height: 1.55; }
+  .msg-wait { background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; }
+  .msg-ok { background: #d1fae5; border: 1.5px solid #10b981; color: #065f46; }
+  .msg-err { background: #fee2e2; border: 1.5px solid #ef4444; color: #991b1b; }
+
+  .st-pill { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: .78rem; font-weight: 900; }
+  .st-wait { background: #dbeafe; color: #1e40af; }
+  .st-ok { background: #d1fae5; color: #065f46; }
+  .st-no { background: #fee2e2; color: #991b1b; }
+
+  .info-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .info-cell { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px; }
+  .info-cell small { display: block; font-size: .74rem; color: var(--ink-soft); font-weight: 700; }
+  .info-cell strong { font-size: 1.02rem; font-weight: 900; color: var(--ink); }
+
+  .receipt-box {
+    border: 2px solid #1e293b;
+    border-radius: 14px;
+    padding: 22px;
+    background: #fff;
+  }
+  .receipt-top {
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 3px double #1e293b;
+    padding-bottom: 12px; margin-bottom: 14px;
+  }
+  .receipt-top img { width: 54px; height: 54px; object-fit: contain; }
+  .stamp-valid {
+    display: inline-block;
+    border: 3px solid #059669;
+    color: #059669;
+    font-weight: 900;
+    padding: 6px 16px;
+    border-radius: 8px;
+    transform: rotate(-4deg);
+    font-size: .9rem;
+    letter-spacing: .8px;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 820px) {
+    .ppdb-grid, .flow-steps, .f-row-2, .scheme-cards, .info-strip { grid-template-columns: 1fr; }
+    .p-card-sticky { position: static; }
+  }
+  @media print {
+    body * { visibility: hidden; }
+    #printable-receipt, #printable-receipt * { visibility: visible; }
+    #printable-receipt { position: absolute; left: 0; top: 0; width: 100%; border: 1px solid #000; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></symbol>
+<symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+<symbol id="i-youtube" viewBox="0 0 24 24"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><polygon points="10 15 15 12 10 9 10 15"/></symbol>
+</defs></svg>
+
+<header class="header no-print">
+  <div class="wrap nav">
+    <a href="index.html" class="brand">
+      <img src="images/logo.png" alt="Logo" class="logo">
+      <span>
+        <small>Pendidikan Anak Usia Dini</small>
+        <strong>BUSTANUL ATHFAL 'AISYIYAH PACITAN</strong>
+      </span>
+    </a>
+    <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false">
+      <svg class="i i-menu" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>
+      <svg class="i i-x" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+    </button>
+    <nav id="menu" class="menu">
+      <a href="index.html#home">Home</a>
+      <a href="index.html#profil">Profil</a>
+      <a href="index.html#program">Program</a>
+      <a href="index.html#galeri">Galeri</a>
+      <a href="index.html#kontak">Kontak</a>
+      <a href="index.html" class="btn-nav-daftar">← Kembali ke Beranda</a>
+    </nav>
+  </div>
+</header>
+
+<main class="ppdb-page">
+  <div class="ppdb-wrap">
+
+    <div class="flow-steps no-print">
+      <div class="flow-step active" id="st-1">
+        <span class="flow-num">1</span>
+        <div><div class="flow-title">Daftar &amp; Transfer</div><div class="flow-sub">Rekening resmi sekolah</div></div>
+      </div>
+      <div class="flow-step" id="st-2">
+        <span class="flow-num">2</span>
+        <div><div class="flow-title">Verifikasi Admin</div><div class="flow-sub">Validasi bukti bayar</div></div>
+      </div>
+      <div class="flow-step" id="st-3">
+        <span class="flow-num">3</span>
+        <div><div class="flow-title">Isi Biodata Anak</div><div class="flow-sub">Terbuka setelah valid</div></div>
+      </div>
+      <div class="flow-step" id="st-4">
+        <span class="flow-num">4</span>
+        <div><div class="flow-title">Pelunasan &amp; Bukti</div><div class="flow-sub">Cetak bukti registrasi</div></div>
+      </div>
+    </div>
+
+    <div class="ppdb-tabs no-print">
+      <button type="button" class="ppdb-tab-btn active" id="tab-reg" onclick="switchTab('reg')">
+        1. Formulir Pendaftaran &amp; Transfer Rekening
+      </button>
+      <button type="button" class="ppdb-tab-btn" id="tab-portal" onclick="switchTab('portal')">
+        2. Cek Status, Lengkapi Biodata &amp; Pelunasan
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: PENDAFTARAN & TRANSFER REKENING ==================== -->
+    <section id="view-reg">
+      <div class="ppdb-grid" id="reg-form-wrap">
+        <div class="p-card">
+          <div class="badge-pill badge-teal">TAHAP 1 • PENDAFTARAN PPDB ONLINE</div>
+          <h1>Pendaftaran &amp; Pembayaran Awal</h1>
+          <p class="p-lead">Isi data singkat calon siswa dan lakukan transfer ke <strong>Nomor Rekening Resmi Sekolah</strong>. Setelah bukti transfer diverifikasi panitia, formulir biodata lengkap otomatis terbuka.</p>
+
+          <form id="form-ppdb-awal" onsubmit="handleSubmitAwal(event)">
+            <div class="f-row-2">
+              <div class="f-group">
+                <label>Nama Lengkap Calon Siswa *</label>
+                <input type="text" id="in-childName" required placeholder="Contoh: Ahmad Zidan Al-Farizi">
+              </div>
+              <div class="f-group">
+                <label>Kelompok / Jenjang *</label>
+                <select id="in-programClass" required onchange="updateFeeSummary()">
+                  <option value="Kelas Adaptasi (KB)">Kelas Adaptasi (KB) — Usia 3-4 Tahun</option>
+                  <option value="Kelompok A (4-5 Tahun)" selected>Kelompok A — Usia 4-5 Tahun</option>
+                  <option value="Kelompok B (5-6 Tahun)">Kelompok B — Usia 5-6 Tahun</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="f-row-2">
+              <div class="f-group">
+                <label>Nama Orang Tua / Wali *</label>
+                <input type="text" id="in-parentName" required placeholder="Nama Ayah / Ibu">
+              </div>
+              <div class="f-group">
+                <label>Nomor WhatsApp Aktif *</label>
+                <input type="tel" id="in-parentPhone" required placeholder="Contoh: 085648409001">
+              </div>
+            </div>
+
+            <div class="f-group">
+              <label>Pilih Jenis Pembayaran *</label>
+              <div class="scheme-cards">
+                <label class="scheme-card active" id="opt-dp" onclick="selectScheme('DP')">
+                  <input type="radio" name="scheme" value="DP" checked>
+                  <strong>Uang Muka (DP)</strong>
+                  <span>Bayar minimal DP untuk mengamankan kuota &amp; membuka biodata, pelunasan menyusul.</span>
+                </label>
+                <label class="scheme-card" id="opt-lunas" onclick="selectScheme('LUNAS')">
+                  <input type="radio" name="scheme" value="LUNAS">
+                  <strong>Bayar Lunas Sekaligus</strong>
+                  <span>Langsung lunas total biaya awal masuk tanpa sisa tagihan.</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="bank-box">
+              <div class="bank-head">
+                <span class="bank-name" id="disp-bank-name">BANK SYARIAH INDONESIA (BSI)</span>
+                <span class="st-pill st-ok">Rekening Resmi PPDB</span>
+              </div>
+              <div class="rek-row">
+                <span class="rek-num" id="disp-rek-num">7234567890</span>
+                <button type="button" class="btn-copy" onclick="copyText(document.getElementById('disp-rek-num').textContent, this)">Salin No. Rekening</button>
+              </div>
+              <p style="font-size:.82rem;color:#78350f;">Atas Nama: <strong id="disp-rek-owner">Bustanul Athfal 'Aisyiyah Pacitan</strong></p>
+            </div>
+
+            <div class="f-row-2">
+              <div class="f-group">
+                <label>Nama Pemilik Rekening Pengirim *</label>
+                <input type="text" id="in-sender" required placeholder="Contoh: BRI a.n. Siti Aminah">
+              </div>
+              <div class="f-group">
+                <label>Nominal yang Ditransfer *</label>
+                <input type="text" id="in-dpAmount" required placeholder="Rp 300.000" oninput="onDpAmountInput(this)">
+                <span class="f-hint" id="dp-min-hint">Minimal DP: Rp 300.000</span>
+              </div>
+            </div>
+
+            <div class="f-group">
+              <label>Upload Foto Bukti Transfer (JPG / PNG) *</label>
+              <input type="file" id="in-proofFile" accept="image/*" required onchange="previewUpload(this, 'prev-t1')">
+            </div>
+
+            <div class="upload-preview">
+              <span id="prev-t1-hint" style="font-size:.8rem;color:#94a3b8;">Pratinjau foto struk / bukti transfer akan muncul di sini</span>
+              <img id="prev-t1" alt="Pratinjau Bukti Transfer">
+            </div>
+
+            <button type="submit" class="btn-submit-teal">Kirim Pendaftaran &amp; Bukti Transfer</button>
+          </form>
+        </div>
+
+        <!-- Ringkasan Biaya Kanan -->
+        <div class="p-card p-card-sticky">
+          <div class="badge-pill badge-orange">RINCIAN BIAYA PPDB</div>
+          <h2 id="sum-prog-title">Kelompok A (4-5 Tahun)</h2>
+          <p class="p-lead" style="margin-bottom:8px;">Tahun Pelajaran 2026/2027</p>
+
+          <table class="fee-list">
+            <tbody id="fee-list-body"></tbody>
+          </table>
+
+                    <div class="summary-highlight">
+            <div class="sum-row">
+              <span>Pilihan Pembayaran</span>
+              <strong id="sum-scheme-txt" style="color:var(--teal);">Uang Muka (DP)</strong>
+            </div>
+            <div class="sum-row">
+              <span>Minimal DP Jenjang Ini</span>
+              <strong id="sum-min-dp" style="color:var(--ink);">Rp 300.000</strong>
+            </div>
+            <div class="sum-row sum-row-total">
+              <span>Nominal Transfer Sekarang</span>
+              <strong id="sum-pay-now">Rp 300.000</strong>
+            </div>
+            <div class="sum-row sum-row-sub">
+              <span>Perkiraan Sisa Pelunasan</span>
+              <strong id="sum-remaining">Rp 825.000</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <!-- Kartu Berhasil Daftar -->
+      <div class="p-card hidden" id="reg-success-wrap">
+        <div class="badge-pill badge-teal">PENDAFTARAN BERHASIL TERKIRIM</div>
+        <h2>Simpan Nomor Registrasi Anda</h2>
+        <p class="p-lead">Data pendaftaran dan bukti transfer sudah masuk ke sistem admin. Gunakan <strong>Nomor Registrasi</strong> atau <strong>Nomor WhatsApp</strong> di bawah untuk memantau verifikasi dan mengisi biodata anak.</p>
+
+        <div class="info-strip">
+          <div class="info-cell">
+            <small>Nomor Registrasi PPDB</small>
+            <strong id="out-reg-id" style="color:var(--teal);">PPDB-2026-001</strong>
+            <button type="button" class="btn-copy" style="margin-left:6px;padding:4px 9px;" onclick="copyText(document.getElementById('out-reg-id').textContent, this)">Salin</button>
+          </div>
+          <div class="info-cell">
+            <small>Nominal Dikonfirmasi</small>
+            <strong id="out-reg-amount">Rp 300.000</strong>
+          </div>
+          <div class="info-cell">
+            <small>Status Saat Ini</small>
+            <span class="st-pill st-wait">Menunggu Verifikasi</span>
+          </div>
+        </div>
+
+        <div class="f-row-2">
+          <button type="button" class="btn-submit-teal" onclick="goToPortalWithId()">Cek Status &amp; Lanjutkan →</button>
+          <button type="button" class="btn-submit-teal btn-submit-orange" onclick="resetRegForm()">Daftarkan Anak Lainnya</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PORTAL CEK STATUS, BIODATA & PELUNASAN ==================== -->
+    <section id="view-portal" class="hidden">
+      <div class="p-card no-print">
+        <div class="badge-pill badge-teal">CEK STATUS PENDAFTARAN</div>
+        <h2>Pantau Verifikasi, Isi Biodata &amp; Pelunasan</h2>
+        <p class="p-lead">Masukkan <strong>Nomor Registrasi</strong> (contoh: <code>PPDB-2026-001</code>) atau <strong>Nomor WhatsApp</strong> yang didaftarkan.</p>
+
+        <form onsubmit="handleSearchPortal(event)" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input type="text" id="portal-query" required placeholder="Ketik Nomor Registrasi atau No. WhatsApp..." style="flex:1;min-width:230px;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:12px;font-family:inherit;font-size:.94rem;">
+          <button type="submit" class="btn-submit-teal" style="width:auto;padding:12px 24px;">Cek Data</button>
+        </form>
+      </div>
+
+      <div id="portal-result" class="hidden">
+        <div class="p-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+            <div>
+              <span id="p-meta" style="font-size:.82rem;font-weight:800;color:var(--teal);"></span>
+              <h2 id="p-child-name" style="font-size:1.3rem;"></h2>
+              <p id="p-parent-info" style="font-size:.86rem;color:var(--ink-soft);"></p>
+            </div>
+            <div id="p-status-badge"></div>
+          </div>
+
+          <div class="info-strip">
+            <div class="info-cell">
+              <small>Skema Pembayaran</small>
+              <strong id="p-scheme-info">-</strong>
+            </div>
+            <div class="info-cell">
+              <small>Pembayaran Awal (DP/Lunas)</small>
+              <strong id="p-dp-info" style="color:var(--teal);">-</strong>
+            </div>
+            <div class="info-cell">
+              <small>Status Biodata Anak</small>
+              <strong id="p-bio-info">Belum Lengkap</strong>
+            </div>
+          </div>
+
+          <div id="p-alert-area"></div>
+
+          <div id="p-reupload-box" class="hidden" style="margin-top:16px;padding-top:16px;border-top:1.5px dashed #cbd5e1;">
+            <h3 style="font-size:1rem;color:#991b1b;margin-bottom:8px;">Upload Ulang Bukti Transfer</h3>
+            <div class="f-group">
+              <input type="file" id="reup-file" accept="image/*" onchange="previewUpload(this, 'prev-reup')">
+            </div>
+            <div class="upload-preview"><img id="prev-reup" alt="Pratinjau Upload Ulang"></div>
+            <button type="button" class="btn-submit-teal" onclick="submitReupload()">Kirim Ulang Bukti Transfer</button>
+          </div>
+        </div>
+
+        <!-- TAHAP 3: FORM BIODATA LENGKAP (TERBUKA SETELAH DIVERIFIKASI) -->
+        <div class="p-card hidden" id="p-biodata-box">
+          <div class="badge-pill badge-teal">TAHAP 3 • FORMULIR BIODATA PESERTA DIDIK</div>
+          <h2>Lengkapi Biodata Anak</h2>
+          <p class="p-lead">Pembayaran awal Anda sudah diverifikasi. Silakan lengkapi biodata calon siswa berikut untuk keperluan administrasi sekolah.</p>
+
+          <form onsubmit="submitBiodata(event)">
+            <input type="hidden" id="active-ppdb-id">
+            <div class="f-row-2">
+              <div class="f-group">
+                <label>Nama Panggilan Anak *</label>
+                <input type="text" id="bio-nickname" required placeholder="Contoh: Zidan">
+              </div>
+              <div class="f-group">
+                <label>Jenis Kelamin *</label>
+                <select id="bio-gender" required>
+                  <option value="">-- Pilih --</option>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="f-row-2">
+              <div class="f-group">
+                <label>Tempat Lahir *</label>
+                <input type="text" id="bio-birthPlace" required placeholder="Contoh: Pacitan">
+              </div>
+              <div class="f-group">
+                <label>Tanggal Lahir *</label>
+                <input type="date" id="bio-birthDate" required>
+              </div>
+            </div>
+
+            <div class="f-row-2">
+              <div class="f-group">
+                <label>NIK Anak (Sesuai Kartu Keluarga) *</label>
+                <input type="text" id="bio-nik" required placeholder="16 digit NIK anak">
+              </div>
+              <div class="f-group">
+                <label>Pekerjaan Orang Tua / Wali *</label>
+                <input type="text" id="bio-job" required placeholder="Contoh: Wiraswasta / Guru / Karyawan">
+              </div>
+            </div>
+
+            <div class="f-group">
+              <label>Alamat Lengkap Domisili *</label>
+              <textarea id="bio-address" rows="2" required placeholder="Jalan, RT/RW, Desa/Kelurahan, Kecamatan, Kabupaten"></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit-teal">Simpan Biodata Lengkap</button>
+          </form>
+        </div>
+
+        <!-- TAHAP 4A: PELUNASAN -->
+        <div class="p-card hidden" id="p-pelunasan-box">
+          <div class="badge-pill badge-orange">TAHAP 4 • PELUNASAN BIAYA</div>
+          <h2>Upload Bukti Pelunasan</h2>
+          <p class="p-lead">Sisa pelunasan sebesar <strong id="pel-sisa-txt" style="color:var(--orange);">Rp 0</strong> dapat ditransfer ke rekening <strong id="pel-rek-txt"></strong>, lalu unggah bukti transfernya di bawah ini.</p>
+
+          <form onsubmit="submitPelunasan(event)">
+            <div class="f-row-2">
+              <div class="f-group">
+                <label>Nama Pengirim Pelunasan *</label>
+                <input type="text" id="pel-sender" required placeholder="Contoh: BSI a.n. Budi Santoso">
+              </div>
+              <div class="f-group">
+                <label>Nominal Pelunasan *</label>
+                <input type="text" id="pel-amount" required placeholder="Rp 825.000">
+              </div>
+            </div>
+            <div class="f-group">
+              <label>Upload Foto Bukti Transfer Pelunasan *</label>
+              <input type="file" id="pel-file" accept="image/*" required onchange="previewUpload(this, 'prev-pel')">
+            </div>
+            <div class="upload-preview">
+              <span id="prev-pel-hint" style="font-size:.8rem;color:#94a3b8;">Pratinjau bukti pelunasan</span>
+              <img id="prev-pel" alt="Pratinjau Pelunasan">
+            </div>
+            <button type="submit" class="btn-submit-teal btn-submit-orange">Kirim Bukti Pelunasan</button>
+          </form>
+        </div>
+
+        <!-- TAHAP 4B: BUKTI REGISTRASI & KUITANSI CETAK -->
+        <div class="p-card hidden" id="p-receipt-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;" class="no-print">
+            <div>
+              <div class="badge-pill badge-teal">BUKTI REGISTRASI RESMI</div>
+              <h2>Kartu Bukti Pendaftaran &amp; Pembayaran</h2>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-submit-teal" style="width:auto;padding:10px 18px;" onclick="window.print()">Cetak / Simpan PDF</button>
+              <a id="p-wa-confirm" href="#" target="_blank" rel="noopener" class="btn-submit-teal btn-submit-orange" style="width:auto;padding:10px 18px;text-decoration:none;">Konfirmasi via WhatsApp</a>
+            </div>
+          </div>
+
+          <div class="receipt-box" id="printable-receipt">
+            <div class="receipt-top">
+              <img src="images/logo.png" alt="Logo">
+              <div style="flex:1;">
+                <div style="font-size:.74rem;font-weight:800;color:var(--teal);letter-spacing:.5px;">PIMPINAN DAERAH 'AISYIYAH KABUPATEN PACITAN</div>
+                <div style="font-size:1.12rem;font-weight:900;">BUSTANUL ATHFAL 'AISYIYAH PACITAN</div>
+                <div style="font-size:.75rem;color:#475569;">Gedung 1: Jl. H. Samanhudi No.05 • Gedung 2: Jl. K.H. Dimyati No.19, Pacitan</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:.7rem;font-weight:800;color:#64748b;">NO. REGISTRASI</div>
+                <div id="rcp-reg" style="font-weight:900;font-size:.94rem;color:var(--teal);">PPDB-2026-001</div>
+              </div>
+            </div>
+
+            <div style="text-align:center;margin-bottom:14px;">
+              <strong style="font-size:.98rem;text-decoration:underline;">BUKTI PENDAFTARAN &amp; PEMBAYARAN PPDB 2026/2027</strong>
+            </div>
+
+            <table style="width:100%;font-size:.86rem;margin-bottom:14px;border-collapse:collapse;">
+              <tr><td style="width:185px;padding:4px 0;">Nama Calon Siswa</td><td>: <strong id="rcp-child"></strong></td></tr>
+              <tr><td style="padding:4px 0;">Nama Panggilan</td><td>: <span id="rcp-nick">-</span></td></tr>
+              <tr><td style="padding:4px 0;">Kelompok / Jenjang</td><td>: <span id="rcp-prog"></span></td></tr>
+              <tr><td style="padding:4px 0;">Tempat, Tanggal Lahir</td><td>: <span id="rcp-ttl"></span></td></tr>
+              <tr><td style="padding:4px 0;">Nama Orang Tua / Wali</td><td>: <span id="rcp-parent"></span> (<span id="rcp-phone"></span>)</td></tr>
+              <tr><td style="padding:4px 0;">Alamat Domisili</td><td>: <span id="rcp-addr"></span></td></tr>
+              <tr><td style="padding:4px 0;">Pembayaran Awal</td><td>: <strong id="rcp-dp"></strong></td></tr>
+              <tr id="rcp-pel-row" class="hidden"><td style="padding:4px 0;">Pembayaran Pelunasan</td><td>: <strong id="rcp-pel"></strong></td></tr>
+            </table>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:12px;border-top:1px dashed #cbd5e1;">
+              <div class="stamp-valid" id="rcp-stamp">DP TERVERIFIKASI</div>
+              <div style="text-align:center;font-size:.82rem;">
+                <div>Pacitan, <span id="rcp-date"></span></div>
+                <div>Panitia PPDB BA 'Aisyiyah Pacitan,</div>
+                <div style="height:44px;"></div>
+                <strong><u>Administrasi PPDB</u></strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer id="kontak" class="footer-teal no-print">
+  <div class="wrap">
+    <div class="footer-brand">
+      <img src="images/logo.png" alt="Logo">
+      <span>BUSTANUL ATHFAL 'AISYIYAH PACITAN</span>
+    </div>
+    <div class="footer-socials">
+      <a href="https://www.facebook.com/profile.php?id=100068854965582" target="_blank" rel="noopener" class="soc-btn" aria-label="Facebook"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-facebook"/></svg></a>
+      <a href="https://instagram.com/bustanul_athfal_aisyiyah" target="_blank" rel="noopener" class="soc-btn" aria-label="Instagram"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-instagram"/></svg></a>
+      <a href="https://wa.me/+6285648409001" target="_blank" rel="noopener" class="soc-btn" aria-label="WhatsApp"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-whatsapp"/></svg></a>
+      <a href="https://www.youtube.com/@baaisyiyahpacitan644" target="_blank" rel="noopener" class="soc-btn" aria-label="YouTube"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-youtube"/></svg></a>
+    </div>
+    <p class="footer-copy">© <span id="year"></span> Bustanul Athfal 'Aisyiyah Pacitan. Hak cipta dilindungi.</p>
+  </div>
+</footer>
+
+<script src="assets/js/db.js"></script>
+<script>
+  KindergartenDB.init();
+  var PAY_CFG = KindergartenDB.getPaymentSettings();
+
+  var selectedScheme = 'DP';
+  var uploadedBase64 = '';
+  var lastCreatedId = '';
+
+  function formatRp(n) {
+    return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+  }
+
+  function parseRp(val) {
+    return Number(String(val || '').replace(/\D/g, '')) || 0;
+  }
+
+  function getProgramConfig(progName) {
+    var progs = (PAY_CFG && PAY_CFG.programs) || {};
+    var cfg = progs[progName] || progs['Kelompok A (4-5 Tahun)'] || { minDp: 300000, items: [] };
+    var total = (cfg.items || []).reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+    return {
+      minDp: Number(cfg.minDp) || 0,
+      items: cfg.items || [],
+      total: total
+    };
+  }
+
+  function initBankUI() {
+    PAY_CFG = KindergartenDB.getPaymentSettings();
+    document.getElementById('disp-bank-name').textContent = PAY_CFG.bankName || 'BANK SYARIAH INDONESIA (BSI)';
+    document.getElementById('disp-rek-num').textContent = PAY_CFG.accountNumber || '7234567890';
+    document.getElementById('disp-rek-owner').textContent = PAY_CFG.accountHolder || "Bustanul Athfal 'Aisyiyah Pacitan";
+    var y = document.getElementById('year');
+    if (y) y.textContent = new Date().getFullYear();
+  }
+
+  function updateFeeSummary() {
+    var prog = document.getElementById('in-programClass').value;
+    var cfg = getProgramConfig(prog);
+    var amountInput = document.getElementById('in-dpAmount');
+    var hintEl = document.getElementById('dp-min-hint');
+
+    document.getElementById('sum-prog-title').textContent = prog;
+    document.getElementById('fee-list-body').innerHTML = cfg.items.map(function (it) {
+      return '<tr><td>' + it.name + '</td><td class="text-right"><strong>' + formatRp(it.amount) + '</strong></td></tr>';
+    }).join('') + '<tr class="fee-total"><td>Total Biaya Awal Masuk</td><td class="text-right">' + formatRp(cfg.total) + '</td></tr>';
+
+    document.getElementById('sum-scheme-txt').textContent = selectedScheme === 'LUNAS' ? 'Bayar Lunas Sekaligus' : 'Uang Muka (DP)';
+    document.getElementById('sum-min-dp').textContent = formatRp(cfg.minDp);
+
+    if (selectedScheme === 'LUNAS') {
+      amountInput.value = formatRp(cfg.total);
+      amountInput.readOnly = true;
+      hintEl.textContent = 'Pembayaran Lunas sesuai total biaya masuk (' + formatRp(cfg.total) + ')';
+      document.getElementById('sum-pay-now').textContent = formatRp(cfg.total);
+      document.getElementById('sum-remaining').textContent = formatRp(0);
+    } else {
+      amountInput.readOnly = false;
+      amountInput.value = formatRp(cfg.minDp);
+      hintEl.textContent = 'Minimal DP: ' + formatRp(cfg.minDp) + ' (boleh lebih hingga ' + formatRp(cfg.total) + ')';
+      document.getElementById('sum-pay-now').textContent = formatRp(cfg.minDp);
+      document.getElementById('sum-remaining').textContent = formatRp(Math.max(0, cfg.total - cfg.minDp));
+    }
+  }
+
+  function onDpAmountInput(el) {
+    if (selectedScheme === 'LUNAS') return;
+    var prog = document.getElementById('in-programClass').value;
+    var cfg = getProgramConfig(prog);
+    var typed = parseRp(el.value);
+    document.getElementById('sum-pay-now').textContent = formatRp(typed);
+    document.getElementById('sum-remaining').textContent = formatRp(Math.max(0, cfg.total - typed));
+  }
+
+  function selectScheme(sc) {
+    selectedScheme = sc;
+    document.getElementById('opt-dp').classList.toggle('active', sc === 'DP');
+    document.getElementById('opt-lunas').classList.toggle('active', sc === 'LUNAS');
+    updateFeeSummary();
+  }
+
+  function switchTab(tab) {
+    var isReg = tab === 'reg';
+    document.getElementById('view-reg').classList.toggle('hidden', !isReg);
+    document.getElementById('view-portal').classList.toggle('hidden', isReg);
+    document.getElementById('tab-reg').classList.toggle('active', isReg);
+    document.getElementById('tab-portal').classList.toggle('active', !isReg);
+    document.getElementById('st-1').classList.toggle('active', isReg);
+    document.getElementById('st-2').classList.toggle('active', !isReg);
+  }
+
+  function copyText(txt, btn) {
+    navigator.clipboard.writeText(txt).then(function () {
+      var old = btn.textContent;
+      btn.textContent = 'Tersalin!';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    });
+  }
+
+  function previewUpload(input, imgId) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var canvas = document.createElement('canvas');
+        var maxW = 800;
+        var scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        uploadedBase64 = canvas.toDataURL('image/jpeg', 0.75);
+        var prev = document.getElementById(imgId);
+        prev.src = uploadedBase64;
+        prev.style.display = 'block';
+        var hint = document.getElementById(imgId + '-hint');
+        if (hint) hint.style.display = 'none';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleSubmitAwal(e) {
+    e.preventDefault();
+    var prog = document.getElementById('in-programClass').value;
+    var cfg = getProgramConfig(prog);
+    var paidNum = parseRp(document.getElementById('in-dpAmount').value);
+
+    if (selectedScheme === 'DP' && paidNum < cfg.minDp) {
+      alert('Nominal DP minimal untuk ' + prog + ' adalah ' + formatRp(cfg.minDp) + '.');
+      document.getElementById('in-dpAmount').focus();
+      return;
+    }
+
+    if (!uploadedBase64) {
+      alert('Silakan unggah foto bukti transfer terlebih dahulu.');
+      return;
+    }
+
+    var senderTxt = document.getElementById('in-sender').value.trim();
+    var created = KindergartenDB.addPPDB({
+      childName: document.getElementById('in-childName').value.trim(),
+      programClass: prog,
+      parentName: document.getElementById('in-parentName').value.trim(),
+      parentPhone: document.getElementById('in-parentPhone').value.trim(),
+      paymentScheme: selectedScheme,
+      dpAmount: formatRp(paidNum),
+      dpNumeric: paidNum,
+      totalFeeNumeric: cfg.total,
+      dpSender: senderTxt,
+      dpProof: uploadedBase64,
+      pelunasanAmount: '',
+      pelunasanSender: '',
+      pelunasanProof: '',
+      nickname: '',
+      gender: '-',
+      birthPlace: '',
+      birthDate: '',
+      childNik: '',
+      parentJob: '',
+      address: '',
+      formCompleted: false
+    });
+
+    lastCreatedId = created.id;
+    uploadedBase64 = '';
+    document.getElementById('out-reg-id').textContent = created.id;
+    document.getElementById('out-reg-amount').textContent = created.dpAmount + (selectedScheme === 'LUNAS' ? ' (Lunas)' : ' (DP)');
+    document.getElementById('reg-form-wrap').classList.add('hidden');
+    document.getElementById('reg-success-wrap').classList.remove('hidden');
+    document.getElementById('st-1').classList.add('done');
+    document.getElementById('st-2').classList.add('active');
+  }
+
+  function resetRegForm() {
+    document.getElementById('form-ppdb-awal').reset();
+    uploadedBase64 = '';
+    document.getElementById('prev-t1').style.display = 'none';
+    document.getElementById('prev-t1-hint').style.display = 'inline';
+    document.getElementById('reg-success-wrap').classList.add('hidden');
+    document.getElementById('reg-form-wrap').classList.remove('hidden');
+    selectScheme('DP');
+  }
+
+  function goToPortalWithId() {
+    switchTab('portal');
+    document.getElementById('portal-query').value = lastCreatedId;
+    handleSearchPortal();
+  }
+
+  function handleSearchPortal(e) {
+    if (e) e.preventDefault();
+    var q = document.getElementById('portal-query').value.trim().toLowerCase();
+    if (!q) return;
+
+    PAY_CFG = KindergartenDB.getPaymentSettings();
+    var list = KindergartenDB.getPPDB();
+    var qDigits = q.replace(/\D/g, '');
+    var item = list.find(function (x) {
+      var pDigits = (x.parentPhone || '').replace(/\D/g, '');
+      return (x.id && x.id.toLowerCase() === q) || (qDigits.length >= 6 && pDigits === qDigits);
+    });
+
+    var resBox = document.getElementById('portal-result');
+    if (!item) {
+      alert('Data pendaftaran tidak ditemukan. Pastikan Nomor Registrasi atau Nomor WhatsApp sudah benar.');
+      resBox.classList.add('hidden');
+      return;
+    }
+
+    resBox.classList.remove('hidden');
+    document.getElementById('active-ppdb-id').value = item.id;
+    document.getElementById('p-meta').textContent = item.id + ' • Tanggal Daftar: ' + (item.registerDate || '-');
+    document.getElementById('p-child-name').textContent = item.childName + ' — ' + item.programClass;
+    document.getElementById('p-parent-info').textContent = 'Orang Tua / Wali: ' + item.parentName + ' • WhatsApp: ' + item.parentPhone;
+
+    var isFullScheme = item.paymentScheme === 'LUNAS' || (item.dpAmount || '').indexOf('Lunas') !== -1;
+    document.getElementById('p-scheme-info').textContent = isFullScheme ? 'Bayar Lunas Sekaligus' : 'Uang Muka (DP)';
+    document.getElementById('p-dp-info').textContent = item.dpAmount || '-';
+    document.getElementById('p-bio-info').textContent = item.formCompleted ? 'Sudah Lengkap ✓' : 'Belum Diisi';
+
+    var badgeEl = document.getElementById('p-status-badge');
+    var alertEl = document.getElementById('p-alert-area');
+    var reupBox = document.getElementById('p-reupload-box');
+    var bioBox = document.getElementById('p-biodata-box');
+    var pelBox = document.getElementById('p-pelunasan-box');
+    var rcpBox = document.getElementById('p-receipt-box');
+
+    reupBox.classList.add('hidden');
+    bioBox.classList.add('hidden');
+    pelBox.classList.add('hidden');
+    rcpBox.classList.add('hidden');
+
+    document.getElementById('st-1').classList.add('done');
+    document.getElementById('st-2').classList.add('done');
+
+    var isVerified = (
+      item.status === 'DP Terverifikasi' ||
+      item.status === 'Menunggu Verifikasi Pelunasan' ||
+      item.status === 'Lunas & Diterima' ||
+      item.status === 'Diterima'
+    );
+
+    if (isVerified) {
+      badgeEl.innerHTML = '<span class="st-pill st-ok">✓ ' + item.status + '</span>';
+      document.getElementById('st-3').classList.add('active');
+
+      bioBox.classList.remove('hidden');
+      document.getElementById('bio-nickname').value = item.nickname || '';
+      document.getElementById('bio-gender').value = (item.gender && item.gender !== '-') ? item.gender : '';
+      document.getElementById('bio-birthPlace').value = item.birthPlace || '';
+      document.getElementById('bio-birthDate').value = item.birthDate || '';
+      document.getElementById('bio-nik').value = item.childNik || '';
+      document.getElementById('bio-job').value = item.parentJob || '';
+      document.getElementById('bio-address').value = item.address || '';
+
+      var isAlreadyLunas = (item.status === 'Lunas & Diterima' || item.status === 'Diterima' || isFullScheme);
+
+      if (!isAlreadyLunas && item.status !== 'Menunggu Verifikasi Pelunasan') {
+        var cfg = getProgramConfig(item.programClass);
+        var totalBiaya = Number(item.totalFeeNumeric) || cfg.total;
+        var sudahBayar = Number(item.dpNumeric) || parseRp(item.dpAmount) || cfg.minDp;
+        var sisa = Math.max(0, totalBiaya - sudahBayar);
+
+        alertEl.innerHTML = '<div class="msg-box msg-ok"><strong>Pembayaran DP Terverifikasi!</strong> Silakan lengkapi biodata calon siswa di bawah ini. Untuk pelunasan sisa biaya, unggah bukti transfer pelunasan pada kolom di bawah.</div>';
+        pelBox.classList.remove('hidden');
+        document.getElementById('pel-sisa-txt').textContent = formatRp(sisa);
+        document.getElementById('pel-rek-txt').textContent = PAY_CFG.bankName + ' ' + PAY_CFG.accountNumber + ' a.n. ' + PAY_CFG.accountHolder;
+        document.getElementById('pel-amount').value = formatRp(sisa);
+      } else if (item.status === 'Menunggu Verifikasi Pelunasan') {
+        alertEl.innerHTML = '<div class="msg-box msg-wait"><strong>Bukti Pelunasan Sedang Diverifikasi Admin.</strong> Status lunas akan aktif setelah diverifikasi oleh panitia PPDB.</div>';
+      } else {
+        alertEl.innerHTML = '<div class="msg-box msg-ok"><strong>Administrasi Lengkap &amp; Terverifikasi!</strong> Silakan cetak kartu bukti pendaftaran &amp; pembayaran di bagian bawah.</div>';
+        document.getElementById('st-3').classList.add('done');
+        document.getElementById('st-4').classList.add('active', 'done');
+      }
+
+      rcpBox.classList.remove('hidden');
+      renderReceipt(item, isAlreadyLunas);
+    } else if (item.status === 'Ditolak') {
+      badgeEl.innerHTML = '<span class="st-pill st-no">✕ Ditolak</span>';
+      alertEl.innerHTML = '<div class="msg-box msg-err"><strong>Verifikasi Ditolak.</strong> Catatan Panitia: ' + (item.notes || 'Foto bukti transfer kurang jelas atau nominal tidak sesuai. Silakan unggah ulang.') + '</div>';
+      reupBox.classList.remove('hidden');
+    } else {
+      badgeEl.innerHTML = '<span class="st-pill st-wait">⏳ ' + (item.status || 'Menunggu Verifikasi') + '</span>';
+      alertEl.innerHTML = '<div class="msg-box msg-wait"><strong>Sedang Menunggu Verifikasi Panitia PPDB.</strong> Formulir biodata lengkap dan kartu bukti pendaftaran akan otomatis terbuka setelah bukti transfer diverifikasi.</div>';
+    }
+  }
+
+  function submitReupload() {
+    if (!uploadedBase64) {
+      alert('Pilih foto bukti transfer baru terlebih dahulu.');
+      return;
+    }
+    var id = document.getElementById('active-ppdb-id').value;
+    KindergartenDB.updatePPDB(id, {
+      dpProof: uploadedBase64,
+      status: 'Menunggu Verifikasi',
+      notes: 'Bukti transfer diunggah ulang oleh wali murid.'
+    });
+    uploadedBase64 = '';
+    alert('Bukti transfer ulang berhasil dikirim!');
+    handleSearchPortal();
+  }
+
+  function submitBiodata(e) {
+    e.preventDefault();
+    var id = document.getElementById('active-ppdb-id').value;
+    KindergartenDB.updatePPDB(id, {
+      nickname: document.getElementById('bio-nickname').value.trim(),
+      gender: document.getElementById('bio-gender').value,
+      birthPlace: document.getElementById('bio-birthPlace').value.trim(),
+      birthDate: document.getElementById('bio-birthDate').value,
+      childNik: document.getElementById('bio-nik').value.trim(),
+      parentJob: document.getElementById('bio-job').value.trim(),
+      address: document.getElementById('bio-address').value.trim(),
+      formCompleted: true
+    });
+    alert('Biodata calon siswa berhasil disimpan!');
+    handleSearchPortal();
+  }
+
+  function submitPelunasan(e) {
+    e.preventDefault();
+    if (!uploadedBase64) {
+      alert('Pilih foto bukti transfer pelunasan terlebih dahulu.');
+      return;
+    }
+    var id = document.getElementById('active-ppdb-id').value;
+    KindergartenDB.updatePPDB(id, {
+      pelunasanAmount: document.getElementById('pel-amount').value.trim(),
+      pelunasanSender: document.getElementById('pel-sender').value.trim(),
+      pelunasanProof: uploadedBase64,
+      status: 'Menunggu Verifikasi Pelunasan'
+    });
+    uploadedBase64 = '';
+    alert('Bukti pelunasan berhasil dikirim! Menunggu verifikasi panitia.');
+    handleSearchPortal();
+  }
+
+  function renderReceipt(item, isLunas) {
+    document.getElementById('rcp-reg').textContent = item.id;
+    document.getElementById('rcp-child').textContent = item.childName;
+    document.getElementById('rcp-nick').textContent = item.nickname || '-';
+    document.getElementById('rcp-prog').textContent = item.programClass;
+    document.getElementById('rcp-ttl').textContent = (item.birthPlace || '-') + ', ' + (item.birthDate || '-');
+    document.getElementById('rcp-parent').textContent = item.parentName;
+    document.getElementById('rcp-phone').textContent = item.parentPhone;
+    document.getElementById('rcp-addr').textContent = item.address || '-';
+    document.getElementById('rcp-dp').textContent = (item.dpAmount || '-') + (item.dpSender ? ' — Pengirim: ' + item.dpSender : '');
+    document.getElementById('rcp-date').textContent = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    var pelRow = document.getElementById('rcp-pel-row');
+    if (item.pelunasanAmount) {
+      pelRow.classList.remove('hidden');
+      document.getElementById('rcp-pel').textContent = item.pelunasanAmount + (item.pelunasanSender ? ' — Pengirim: ' + item.pelunasanSender : '');
+    } else {
+      pelRow.classList.add('hidden');
+    }
+
+    var stamp = document.getElementById('rcp-stamp');
+    if (isLunas) {
+      stamp.textContent = 'LUNAS & DITERIMA';
+      stamp.style.borderColor = '#059669';
+      stamp.style.color = '#059669';
+    } else {
+      stamp.textContent = 'DP TERVERIFIKASI';
+      stamp.style.borderColor = '#d97706';
+      stamp.style.color = '#d97706';
+    }
+
+    var waNum = (PAY_CFG && PAY_CFG.waAdmin) ? PAY_CFG.waAdmin : '6285648409001';
+    var waText = "Assalamu'alaikum Panitia PPDB Bustanul Athfal 'Aisyiyah Pacitan.\nKonfirmasi Data Pendaftaran:\n- No. Reg: " + item.id + "\n- Nama Anak: " + item.childName + "\n- Jenjang: " + item.programClass + "\n- Pembayaran: " + (item.dpAmount || '-') + "\n- Status: " + item.status;
+    document.getElementById('p-wa-confirm').href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(waText);
+  }
+
+  window.addEventListener('kindergarten_db_updated', function () {
+    initBankUI();
+    updateFeeSummary();
+  });
+
+  (function () {
+    var burger = document.getElementById('burger');
+    var menu = document.getElementById('menu');
+    if (burger && menu) {
+      burger.addEventListener('click', function () {
+        var open = menu.classList.toggle('open');
+        burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+  })();
+
+  initBankUI();
+  updateFeeSummary();
+</script>
+</body>
+</html>

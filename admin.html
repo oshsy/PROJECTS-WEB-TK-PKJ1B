@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>document.documentElement.style.visibility="hidden"</script>
+  <script src="admin-access.js"></script>
+  <title>Admin Dashboard — Bustanul Athfal 'Aisyiyah Pacitan</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Google Fonts: Fredoka & Plus Jakarta Sans (Desain Asli Tim) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Fredoka', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Fredoka', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      #admin-sidebar, header, .no-print {
+        display: none !important;
+      }
+      body, main {
+        overflow: visible !important;
+        height: auto !important;
+        background: #fff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased flex h-screen overflow-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static shrink-0">
+    
+    <div>
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-100 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-teal-600/20 shrink-0">
+          <i class="fa-solid fa-shapes text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-teal-700">
+            Admin CMS Panel
+          </span>
+          <h1 class="font-heading font-bold text-base text-slate-800 truncate admin-school-name">
+            Bustanul Athfal 'Aisyiyah Pacitan
+          </h1>
+        </div>
+      </div>
+
+      <!-- Quick Visit Website -->
+      <div class="px-4 pt-4 pb-2">
+        <a href="index.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-xs flex items-center justify-between transition shadow-sm">
+          <span class="flex items-center gap-2">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Lihat Website Utama</span>
+          </span>
+          <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-extrabold uppercase">Live</span>
+        </a>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="px-4 py-2 space-y-1 overflow-y-auto max-h-[calc(100vh-225px)]">
+        <p class="px-3 pt-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Menu Utama</p>
+
+        <a href="#overview" data-tab="overview" class="nav-tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-chart-pie text-sm w-5 text-center"></i>
+            <span>Ringkasan Dashboard</span>
+          </div>
+        </a>
+
+        <a href="#profile" data-tab="profile" class="nav-tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-school text-sm w-5 text-center"></i>
+            <span>Profil &amp; Sambutan</span>
+          </div>
+        </a>
+
+        <a href="#articles" data-tab="articles" class="nav-tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-newspaper text-sm w-5 text-center"></i>
+            <span>Berita &amp; Pengumuman</span>
+          </div>
+        </a>
+
+        <a href="#gallery" data-tab="gallery" class="nav-tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-images text-sm w-5 text-center"></i>
+            <span>Galeri &amp; Kegiatan</span>
+          </div>
+        </a>
+
+        <a href="#teachers" data-tab="teachers" class="nav-tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-chalkboard-user text-sm w-5 text-center"></i>
+            <span>Guru &amp; Staf</span>
+          </div>
+        </a>
+
+        <p class="px-3 pt-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">PPDB &amp; Komunikasi</p>
+
+        <a href="#ppdb" data-tab="ppdb" class="nav-tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-id-card text-sm w-5 text-center"></i>
+            <span>Data PPDB Online</span>
+          </div>
+          <span class="ppdb-pending-count hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">0</span>
+        </a>
+
+        <a href="#payment-settings" data-tab="payment-settings" class="nav-tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-money-bill-transfer text-sm w-5 text-center"></i>
+            <span>Rekening &amp; Biaya PPDB</span>
+          </div>
+        </a>
+
+        <a href="#inbox" data-tab="inbox" class="nav-tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-inbox text-sm w-5 text-center"></i>
+            <span>Pesan Masuk (Inbox)</span>
+          </div>
+          <span class="inbox-unread-count hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-600 text-white">0</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold shrink-0">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div class="min-w-0">
+            <h5 class="text-xs font-bold text-slate-800 truncate">Administrator</h5>
+            <p class="text-[11px] text-teal-600 font-semibold">● Sesi Aktif</p>
+          </div>
+        </div>
+        <a href="index.html#login-admin" title="Keluar Sesi Admin" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition shrink-0">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+    <!-- Top Header Bar -->
+    <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3.5">
+        <button id="mobile-sidebar-toggle" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <div>
+          <h2 id="admin-breadcrumb-title" class="font-heading font-bold text-lg text-slate-800 leading-tight">
+            Ringkasan Dashboard
+          </h2>
+          <p class="text-xs text-slate-400">Panel Pengelola Konten &amp; PPDB Sekolah</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="ppdb_form.html" target="_blank" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+          <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i>
+          <span>Portal PPDB</span>
+        </a>
+        <a href="index.html" target="_blank" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          <i class="fa-solid fa-globe text-teal-600"></i>
+          <span>Buka Website</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Area -->
+    <main class="flex-1 overflow-y-auto p-5 sm:p-6 lg:p-8">
+
+      <!-- ==================== TAB 1: OVERVIEW ==================== -->
+      <section id="tab-overview" class="admin-tab-content space-y-6">
+        
+        <!-- Welcome Card -->
+        <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 text-white shadow-lg relative overflow-hidden">
+          <div class="relative z-10 max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-[11px] font-bold uppercase tracking-wider mb-3">
+              Selamat Datang di Dashboard
+            </span>
+            <h2 class="font-heading text-2xl sm:text-3xl font-bold leading-snug">
+              Kelola Website <span id="overview-welcome-name">Bustanul Athfal 'Aisyiyah Pacitan</span>
+            </h2>
+            <p class="text-white/90 text-sm mt-2 leading-relaxed">
+              Perbarui profil sekolah, berita &amp; papan pengumuman, galeri kegiatan anak, data pendidik, serta verifikasi transfer pendaftaran PPDB secara real-time.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 mt-5">
+              <a href="#ppdb" onclick="switchTab('ppdb')" class="px-4 py-2.5 rounded-xl bg-white text-teal-800 font-bold text-xs hover:bg-teal-50 transition shadow-sm flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-check"></i>
+                <span>Verifikasi PPDB</span>
+              </a>
+              <a href="#payment-settings" onclick="switchTab('payment-settings')" class="px-4 py-2.5 rounded-xl bg-teal-950/30 hover:bg-teal-950/50 text-white font-bold text-xs transition flex items-center gap-2">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                <span>Atur Rekening &amp; Biaya</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-user-graduate"></i>
+              </div>
+              <span id="overview-pending-students" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700">
+                0 Menunggu
+              </span>
+            </div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pendaftar PPDB</p>
+            <h3 id="overview-total-students" class="font-heading text-3xl font-bold text-slate-800 mt-1">0</h3>
+            <a href="#ppdb" onclick="switchTab('ppdb')" class="text-xs font-bold text-amber-600 hover:underline mt-2 inline-block">
+              Kelola PPDB →
+            </a>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-photo-film"></i>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700">
+                Album
+              </span>
+            </div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Foto Galeri</p>
+            <h3 id="overview-total-gallery" class="font-heading text-3xl font-bold text-slate-800 mt-1">0</h3>
+            <a href="#gallery" onclick="switchTab('gallery')" class="text-xs font-bold text-sky-600 hover:underline mt-2 inline-block">
+              Kelola Galeri →
+            </a>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-newspaper"></i>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700">
+                Papan Info
+              </span>
+            </div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Berita &amp; Pengumuman</p>
+            <h3 id="overview-total-articles" class="font-heading text-3xl font-bold text-slate-800 mt-1">0</h3>
+            <a href="#articles" onclick="switchTab('articles')" class="text-xs font-bold text-teal-700 hover:underline mt-2 inline-block">
+              Kelola Berita →
+            </a>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-inbox"></i>
+              </div>
+              <span id="overview-unread-inbox" class="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700">
+                0 Baru
+              </span>
+            </div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pesan Masuk</p>
+            <h3 id="overview-total-inbox" class="font-heading text-3xl font-bold text-slate-800 mt-1">0</h3>
+            <a href="#inbox" onclick="switchTab('inbox')" class="text-xs font-bold text-purple-600 hover:underline mt-2 inline-block">
+              Buka Inbox →
+            </a>
+          </div>
+        </div>
+
+        <!-- Overview Bottom Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <div>
+                <h3 class="font-heading font-bold text-lg text-slate-800">Pendaftaran PPDB Terbaru</h3>
+                <p class="text-xs text-slate-400">Calon siswa yang baru mendaftar &amp; mengirim bukti transfer</p>
+              </div>
+              <a href="#ppdb" onclick="switchTab('ppdb')" class="text-xs font-bold text-teal-700 hover:underline">
+                Lihat Semua →
+              </a>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="text-[11px] font-bold text-slate-400 uppercase border-b border-slate-100">
+                    <th class="pb-3 px-4">Calon Siswa</th>
+                    <th class="pb-3 px-4">Program</th>
+                    <th class="pb-3 px-4">Orang Tua</th>
+                    <th class="pb-3 px-4">Status</th>
+                    <th class="pb-3 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-recent-ppdb-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 space-y-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+              <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-slate-100">
+                <h3 class="font-heading font-bold text-base text-slate-800">Pengumuman Terbaru</h3>
+                <button onclick="openArticleModal()" class="text-xs font-bold text-teal-700 hover:underline">+ Tambah</button>
+              </div>
+              <div id="overview-recent-articles" class="space-y-2.5"></div>
+            </div>
+
+            <div class="bg-teal-50 border border-teal-100 p-5 rounded-2xl">
+              <h4 class="font-heading font-bold text-teal-900 text-sm mb-1.5">Info Papan Pengumuman</h4>
+              <p class="text-teal-800 text-xs leading-relaxed">
+                Menu <strong>Pengumuman</strong> di halaman beranda akan tampil otomatis jika terdapat minimal 1 berita berstatus <strong>Published</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </section><!-- ==================== TAB 2: PROFIL SEKOLAH (REDESIGN UI) ==================== -->
+      <section id="tab-profile" class="admin-tab-content hidden max-w-6xl mx-auto space-y-6 pb-24">
+        <form id="profile-form" onsubmit="handleSaveSchoolProfile(event)" class="space-y-6">
+
+          <!-- BARIS 1: IDENTITAS SEKOLAH & HERO BANNER (2 KOLOM SEJAJAR) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Kartu Kiri: Identitas Lembaga -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-5">
+              <div class="space-y-4">
+                <div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
+                  <div class="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-school text-base"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-heading font-bold text-base text-slate-800">Identitas Lembaga</h3>
+                    <p class="text-[11px] text-slate-400">Data resmi profil satuan pendidikan</p>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Sekolah *</label>
+                  <input type="text" id="profile-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-teal-600 focus:border-teal-600 focus:outline-none transition">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">NPSN</label>
+                    <input type="text" id="profile-npsn" placeholder="Opsional" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white font-mono text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none transition">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Tahun Berdiri</label>
+                    <input type="text" id="profile-foundedYear" placeholder="1973" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white font-mono text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none transition">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Status Akreditasi</label>
+                  <input type="text" id="profile-accreditation" placeholder="Contoh: Terakreditasi A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none transition">
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-100 flex items-center gap-3">
+                <i class="fa-solid fa-circle-info text-teal-600 text-sm shrink-0"></i>
+                <p class="text-[11px] text-teal-800 leading-relaxed">
+                  Nama sekolah otomatis disinkronkan ke header dashboard, kuitansi PPDB, dan halaman publik.
+                </p>
+              </div>
+            </div>
+
+            <!-- Kartu Kanan: Teks Hero Banner Utama -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+              <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-heading font-bold text-base text-slate-800">Teks Hero Banner Beranda</h3>
+                    <p class="text-[11px] text-slate-400">Judul utama di atas slideshow halaman depan</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-extrabold uppercase">Halaman Depan</span>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-bold text-slate-700">Tagline Utama (Judul Besar) *</label>
+                  <span class="text-[10px] text-slate-400">Gunakan Enter untuk baris baru</span>
+                </div>
+                <textarea id="profile-tagline" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white font-heading font-bold text-base text-slate-800 focus:ring-2 focus:ring-teal-600 focus:outline-none transition"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Sub-Tagline (Deskripsi Singkat)</label>
+                <textarea id="profile-subtagline" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm text-slate-600 leading-relaxed focus:ring-2 focus:ring-teal-600 focus:outline-none transition"></textarea>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- BARIS 2: SAMBUTAN KEPALA SEKOLAH (CARD KREM ALA DEPAN + EDITOR) -->
+          <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
+            <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-user-tie text-base"></i>
+                </div>
+                <div>
+                  <h3 class="font-heading font-bold text-base text-slate-800">Sambutan Kepala Sekolah</h3>
+                  <p class="text-[11px] text-slate-400">Foto profil &amp; pesan sambutan pada section Profil</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <!-- Kolom Foto Kepala Sekolah -->
+              <div class="lg:col-span-4 bg-[#f7f5e8] border border-amber-200/70 rounded-2xl p-5 text-center space-y-3">
+                <div class="relative w-36 h-44 mx-auto rounded-t-full overflow-hidden bg-gradient-to-b from-amber-400/80 via-amber-200/60 to-transparent border-b-4 border-teal-700 shadow-inner">
+                  <img id="profile-principalPhoto-preview" src="images/kepala-sekolah.jpg" onerror="this.src='images/logo.png'" class="w-full h-full object-contain object-bottom">
+                </div>
+                <div class="space-y-2 pt-1">
+                  <label class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer transition shadow-sm">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Pilih Foto Baru</span>
+                    <input type="file" accept="image/*" class="img-file-input hidden" data-preview-id="profile-principalPhoto-preview" data-hidden-input-id="profile-principalPhoto-hidden">
+                  </label>
+                  <input type="hidden" id="profile-principalPhoto-hidden" value="">
+                  <input type="text" id="profile-principalPhoto-url" class="img-url-input w-full px-3 py-1.5 rounded-xl border border-amber-200 bg-white/90 text-[11px] text-slate-600 focus:ring-2 focus:ring-teal-600 focus:outline-none" placeholder="Atau tempel path/URL foto..." data-preview-id="profile-principalPhoto-preview" data-hidden-input-id="profile-principalPhoto-hidden">
+                </div>
+              </div>
+
+              <!-- Kolom Form Teks Sambutan -->
+              <div class="lg:col-span-8 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap &amp; Gelar Kepala Sekolah *</label>
+                    <input type="text" id="profile-principalName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm font-bold text-slate-800 focus:ring-2 focus:ring-teal-600 focus:outline-none transition">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Jabatan</label>
+                    <input type="text" id="profile-principalTitle" placeholder="Kepala Sekolah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm text-slate-700 focus:ring-2 focus:ring-teal-600 focus:outline-none transition">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Isi Kata Sambutan *</label>
+                  <textarea id="profile-principalSpeech" rows="6" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm text-slate-700 leading-relaxed focus:ring-2 focus:ring-teal-600 focus:outline-none transition"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BARIS 3: VISI, MISI & SEJARAH (2 KOLOM BERIMBANG) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Kolom Kiri: Visi & Sejarah -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+              <div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-bullseye text-base"></i>
+                </div>
+                <div>
+                  <h3 class="font-heading font-bold text-base text-slate-800">Visi &amp; Sejarah</h3>
+                  <p class="text-[11px] text-slate-400">Arah tujuan &amp; ringkasan berdirinya sekolah</p>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Visi Sekolah *</label>
+                <textarea id="profile-vision" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm font-medium text-slate-800 leading-relaxed focus:ring-2 focus:ring-teal-600 focus:outline-none transition"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Ringkasan Sejarah</label>
+                <textarea id="profile-history" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm text-slate-600 leading-relaxed focus:ring-2 focus:ring-teal-600 focus:outline-none transition"></textarea>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Butir-Butir Misi -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-4">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-list-check text-base"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-heading font-bold text-base text-slate-800">Butir-Butir Misi Sekolah</h3>
+                      <p class="text-[11px] text-slate-400">Daftar misi yang ditampilkan pada kartu Misi</p>
+                    </div>
+                  </div>
+                  <button type="button" onclick="addMissionRow()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Tambah Misi</span>
+                  </button>
+                </div>
+
+                <div id="profile-missions-container" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- BARIS 4: KONTAK, LOKASI & MEDIA SOSIAL (2 KOLOM) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Kolom Kiri: Kontak & Alamat -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+              <div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-location-dot text-base"></i>
+                </div>
+                <div>
+                  <h3 class="font-heading font-bold text-base text-slate-800">Kontak &amp; Lokasi Gedung</h3>
+                  <p class="text-[11px] text-slate-400">Nomor layanan wali murid dan alamat sekolah</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Telepon</label>
+                  <input type="text" id="profile-phone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white font-mono text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">WhatsApp Official *</label>
+                  <input type="text" id="profile-whatsapp" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white font-mono text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Email Sekolah</label>
+                  <input type="email" id="profile-email" placeholder="opsional@sekolah.sch.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Lengkap Gedung *</label>
+                  <input type="text" id="profile-address" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Jam Operasional</label>
+                  <input type="text" id="profile-operatingHours" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Link Embed Google Maps (iframe src)</label>
+                <input type="text" id="profile-mapsEmbedUrl" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white font-mono text-[11px] text-slate-500 focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Media Sosial -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+              <div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-share-nodes text-base"></i>
+                </div>
+                <div>
+                  <h3 class="font-heading font-bold text-base text-slate-800">Akun Media Sosial</h3>
+                  <p class="text-[11px] text-slate-400">Tautan ikon media sosial di footer website</p>
+                </div>
+              </div>
+
+              <div class="space-y-3.5">
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1.5">
+                    <i class="fa-brands fa-instagram text-pink-600"></i> Instagram URL
+                  </label>
+                  <input type="text" id="profile-instagram" placeholder="https://instagram.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                </div>
+
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1.5">
+                    <i class="fa-brands fa-facebook text-blue-600"></i> Facebook URL
+                  </label>
+                  <input type="text" id="profile-facebook" placeholder="https://facebook.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                </div>
+
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1.5">
+                    <i class="fa-brands fa-youtube text-red-600"></i> YouTube Channel URL
+                  </label>
+                  <input type="text" id="profile-youtube" placeholder="https://youtube.com/@..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- SAVE BAR (SERASI DENGAN GAYA KARTU PUTIH & TEAL) -->
+          <div class="sticky bottom-4 z-20 p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span class="text-xs text-slate-500 font-semibold">Pastikan klik simpan setelah mengubah data profil atau sambutan kepala sekolah.</span>
+            <button type="submit" class="px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl shadow-sm text-xs transition flex items-center justify-center gap-2 shrink-0">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Simpan Perubahan</span>
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+
+      <!-- ==================== TAB 3: BERITA & PENGUMUMAN ==================== -->
+      <section id="tab-articles" class="admin-tab-content hidden space-y-5">
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3 flex-1">
+            <div class="relative flex-1 min-w-[200px] max-w-sm">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="article-search-input" oninput="renderArticlesTab()" placeholder="Cari judul berita atau pengumuman..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            </div>
+            <select id="article-filter-category" onchange="renderArticlesTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="all">Semua Kategori</option>
+              <option value="Pengumuman">Pengumuman</option>
+              <option value="Kegiatan">Kegiatan</option>
+              <option value="Prestasi">Prestasi</option>
+              <option value="Info Libur">Info Libur</option>
+            </select>
+            <select id="article-filter-status" onchange="renderArticlesTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="all">Semua Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+          </div>
+          <button onclick="openArticleModal()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Berita / Pengumuman</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="text-[11px] font-bold text-slate-400 uppercase bg-slate-50 border-b border-slate-100">
+                  <th class="py-3.5 px-4 w-20">Gambar</th>
+                  <th class="py-3.5 px-4">Judul &amp; Ringkasan</th>
+                  <th class="py-3.5 px-4">Kategori</th>
+                  <th class="py-3.5 px-4">Tanggal</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="articles-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: GALERI & KEGIATAN ==================== -->
+      <section id="tab-gallery" class="admin-tab-content hidden space-y-5">
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3 flex-1">
+            <div class="relative flex-1 min-w-[200px] max-w-sm">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="gallery-search-input" oninput="renderGalleryTab()" placeholder="Cari foto kegiatan..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            </div>
+            <select id="gallery-filter-category" onchange="renderGalleryTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="all">Semua Kategori</option>
+              <option value="Belajar Mengajar">Belajar Mengajar</option>
+              <option value="Ekstrakurikuler">Ekstrakurikuler</option>
+              <option value="Fasilitas">Fasilitas</option>
+              <option value="Pentas Seni & Wisuda">Pentas Seni &amp; Wisuda</option>
+            </select>
+          </div>
+          <button onclick="openGalleryModal()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Unggah Foto Baru</span>
+          </button>
+        </div>
+
+        <div id="gallery-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ==================== TAB 5: GURU & STAF ==================== -->
+      <section id="tab-teachers" class="admin-tab-content hidden space-y-5">
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="relative flex-1 max-w-sm">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="teacher-search-input" oninput="renderTeachersTab()" placeholder="Cari nama guru atau jabatan..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+          <button onclick="openTeacherModal()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-2 shrink-0">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Tambah Guru / Staf</span>
+          </button>
+        </div>
+
+        <div id="teachers-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      </section>
+
+      <!-- ==================== TAB 6: DATA PPDB ONLINE ==================== -->
+      <section id="tab-ppdb" class="admin-tab-content hidden space-y-5">
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3 flex-1">
+            <div class="relative flex-1 min-w-[200px] max-w-xs">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="ppdb-search-input" oninput="renderPPDBTab()" placeholder="Cari nama anak, orang tua, no reg..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            </div>
+
+            <select id="ppdb-filter-status" onchange="renderPPDBTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="all">Semua Status</option>
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="DP Terverifikasi">DP Terverifikasi</option>
+              <option value="Menunggu Verifikasi Pelunasan">Cek Pelunasan</option>
+              <option value="Lunas & Diterima">Lunas &amp; Diterima</option>
+              <option value="Diterima">Diterima</option>
+              <option value="Cadangan">Cadangan</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+
+            <select id="ppdb-filter-program" onchange="renderPPDBTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="all">Semua Program</option>
+              <option value="Kelas Adaptasi (KB)">Kelas Adaptasi (KB)</option>
+              <option value="Kelompok A (4-5 Tahun)">Kelompok A (4-5 Tahun)</option>
+              <option value="Kelompok B (5-6 Tahun)">Kelompok B (5-6 Tahun)</option>
+            </select>
+
+            <span id="ppdb-filtered-count" class="text-xs font-bold text-slate-400">0 Calon Siswa</span>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0 no-print">
+            <button onclick="printPPDBData()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-print"></i>
+              <span>Cetak</span>
+            </button>
+            <button onclick="exportPPDBData()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>Ekspor CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="text-[11px] font-bold text-slate-400 uppercase bg-slate-50 border-b border-slate-100">
+                  <th class="py-3.5 px-4">No. Registrasi</th>
+                  <th class="py-3.5 px-4">Calon Siswa</th>
+                  <th class="py-3.5 px-4">Program</th>
+                  <th class="py-3.5 px-4">Orang Tua / WhatsApp</th>
+                  <th class="py-3.5 px-4">Tgl Daftar</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ppdb-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: PENGATURAN REKENING & BIAYA PPDB ==================== -->
+      <section id="tab-payment-settings" class="admin-tab-content hidden space-y-6">
+        <form onsubmit="handleSavePaymentSettings(event)" class="space-y-6">
+          
+          <!-- Rekening Resmi Sekolah -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h3 class="font-heading font-bold text-lg text-slate-800">Rekening Resmi &amp; Kontak Admin PPDB</h3>
+              <p class="text-xs text-slate-400">Informasi ini langsung ditampilkan pada halaman pendaftaran <code class="bg-slate-100 px-1.5 py-0.5 rounded">ppdb_form.html</code>.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bank *</label>
+                <input type="text" id="pay-bankName" required placeholder="BANK SYARIAH INDONESIA (BSI)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Rekening *</label>
+                <input type="text" id="pay-accountNumber" required placeholder="7234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono font-bold text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Atas Nama Rekening *</label>
+                <input type="text" id="pay-accountHolder" required placeholder="Bustanul Athfal 'Aisyiyah Pacitan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp Panitia (628...) *</label>
+                <input type="text" id="pay-waAdmin" required placeholder="6285648409001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              </div>
+            </div>
+          </div>
+
+          <!-- Rincian Biaya Per Jenjang -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h3 class="font-heading font-bold text-lg text-slate-800">Rincian Biaya Masuk &amp; Minimal DP per Jenjang</h3>
+              <p class="text-xs text-slate-400">Sesuaikan komponen biaya dan minimal uang muka (DP) untuk setiap kelompok usia.</p>
+            </div>
+            <div id="payment-programs-container" class="space-y-5"></div>
+          </div>
+
+          <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-lg flex items-center justify-between sticky bottom-4 z-20">
+            <span class="text-xs text-slate-500 font-semibold">Simpan pengaturan untuk memperbarui kalkulator biaya PPDB</span>
+            <button type="submit" class="px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl shadow-sm text-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Simpan Rekening &amp; Biaya PPDB</span>
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+      <!-- ==================== TAB 8: INBOX ==================== -->
+      <section id="tab-inbox" class="admin-tab-content hidden space-y-5">
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+          <h3 class="font-heading font-bold text-lg text-slate-800">Pesan Masuk (Inbox)</h3>
+          <p class="text-xs text-slate-400">Daftar pertanyaan dan pesan dari wali murid</p>
+        </div>
+        <div id="inbox-messages-list" class="space-y-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal Berita -->
+  <div id="article-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <h3 id="article-modal-header-title" class="font-heading font-bold text-xl text-slate-800">Tambah Berita Baru</h3>
+        <button onclick="closeArticleModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="article-form" onsubmit="handleSaveArticle(event)" class="space-y-4">
+        <input type="hidden" id="article-id" value="">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Judul Berita / Pengumuman *</label>
+          <input type="text" id="article-title" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori *</label>
+            <select id="article-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Pengumuman">Pengumuman</option>
+              <option value="Kegiatan">Kegiatan</option>
+              <option value="Prestasi">Prestasi</option>
+              <option value="Info Libur">Info Libur</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal *</label>
+            <input type="date" id="article-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status *</label>
+            <select id="article-status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="published">Published (Tampil di Web)</option>
+              <option value="draft">Draft (Sembunyikan)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Penulis</label>
+          <input type="text" id="article-author" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">Gambar Thumbnail</label>
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+              <img id="article-thumbnail-preview" src="images/galeri-1.jpg" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1 space-y-1.5">
+              <input type="file" accept="image/*" class="img-file-input block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 cursor-pointer" data-preview-id="article-thumbnail-preview" data-hidden-input-id="article-thumbnail-hidden">
+              <input type="text" id="article-thumbnail-url" class="img-url-input w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" placeholder="URL gambar..." data-preview-id="article-thumbnail-preview" data-hidden-input-id="article-thumbnail-hidden">
+              <input type="hidden" id="article-thumbnail-hidden" value="">
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan Singkat</label>
+          <input type="text" id="article-excerpt" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Isi Pengumuman / Berita *</label>
+          <textarea id="article-content" rows="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none"></textarea>
+        </div>
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeArticleModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs">Simpan Berita</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Galeri -->
+  <div id="gallery-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <h3 id="gallery-modal-header-title" class="font-heading font-bold text-xl text-slate-800">Unggah Foto Baru</h3>
+        <button onclick="closeGalleryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="gallery-form" onsubmit="handleSaveGallery(event)" class="space-y-4">
+        <input type="hidden" id="gallery-id" value="">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Judul Foto *</label>
+          <input type="text" id="gallery-title" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori *</label>
+            <select id="gallery-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Belajar Mengajar">Belajar Mengajar</option>
+              <option value="Ekstrakurikuler">Ekstrakurikuler</option>
+              <option value="Fasilitas">Fasilitas</option>
+              <option value="Pentas Seni & Wisuda">Pentas Seni &amp; Wisuda</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
+            <input type="date" id="gallery-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">Foto Kegiatan *</label>
+          <div class="h-44 rounded-2xl overflow-hidden border-2 border-dashed border-slate-200 bg-slate-50">
+            <img id="gallery-image-preview" src="images/galeri-1.jpg" class="w-full h-full object-cover">
+          </div>
+          <input type="file" accept="image/*" class="img-file-input block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 cursor-pointer" data-preview-id="gallery-image-preview" data-hidden-input-id="gallery-image-hidden">
+          <input type="text" id="gallery-image-url" class="img-url-input w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" placeholder="URL / path foto..." data-preview-id="gallery-image-preview" data-hidden-input-id="gallery-image-hidden">
+          <input type="hidden" id="gallery-image-hidden" value="">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi</label>
+          <textarea id="gallery-desc" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none"></textarea>
+        </div>
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeGalleryModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs">Simpan Foto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Guru & Staf -->
+  <div id="teacher-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <h3 id="teacher-modal-header-title" class="font-heading font-bold text-xl text-slate-800">Tambah Guru / Staf</h3>
+        <button onclick="closeTeacherModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="teacher-form" onsubmit="handleSaveTeacher(event)" class="space-y-4">
+        <input type="hidden" id="teacher-id" value="">
+        <div class="text-center space-y-2">
+          <div class="w-24 h-24 mx-auto rounded-full overflow-hidden border-2 border-teal-200 bg-slate-100">
+            <img id="teacher-photo-preview" src="images/guru-1.jpg" onerror="this.src='images/logo.png'" class="w-full h-full object-cover object-top">
+          </div>
+          <input type="file" accept="image/*" class="img-file-input block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 cursor-pointer" data-preview-id="teacher-photo-preview" data-hidden-input-id="teacher-photo-hidden">
+          <input type="text" id="teacher-photo-url" class="img-url-input w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" placeholder="URL / path foto..." data-preview-id="teacher-photo-preview" data-hidden-input-id="teacher-photo-hidden">
+          <input type="hidden" id="teacher-photo-hidden" value="">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap &amp; Gelar *</label>
+          <input type="text" id="teacher-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan *</label>
+          <input type="text" id="teacher-role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Pendidikan</label>
+            <input type="text" id="teacher-education" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Pengalaman</label>
+            <input type="text" id="teacher-experience" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">No. Telepon / WA</label>
+            <input type="text" id="teacher-phone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+            <select id="teacher-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Aktif">Aktif</option>
+              <option value="Cuti">Cuti</option>
+              <option value="Non-aktif">Non-aktif</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kutipan / Moto</label>
+          <textarea id="teacher-quote" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none"></textarea>
+        </div>
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeTeacherModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detail & Verifikasi PPDB (Lengkap dengan Bukti DP & Pelunasan) -->
+  <div id="ppdb-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="ppdb-detail-regid" class="text-xs font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-lg">PPDB-2026-001</span>
+            <span id="ppdb-detail-formstate" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">Tahap 1</span>
+          </div>
+          <h3 class="font-heading font-bold text-xl text-slate-800 mt-1">Detail &amp; Verifikasi Pembayaran PPDB</h3>
+        </div>
+        <button onclick="closePPDBDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Data Anak -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-xs">
+          <div>
+            <span class="text-slate-400 block">Nama Lengkap Anak:</span>
+            <span id="ppdb-detail-childname" class="font-bold text-slate-800 text-sm"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Nama Panggilan:</span>
+            <span id="ppdb-detail-nickname" class="font-bold text-slate-800 text-sm"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">NIK Anak:</span>
+            <span id="ppdb-detail-nik" class="font-mono font-bold text-slate-800 text-sm">-</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Jenis Kelamin:</span>
+            <span id="ppdb-detail-gender" class="font-bold text-slate-800 text-sm"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Tempat, Tanggal Lahir:</span>
+            <span id="ppdb-detail-ttl" class="font-bold text-slate-800 text-sm"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Program Pilihan:</span>
+            <span id="ppdb-detail-program" class="font-bold text-teal-700 text-sm"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Tanggal Daftar:</span>
+            <span id="ppdb-detail-regdate" class="font-bold text-slate-800 text-sm"></span>
+          </div>
+        </div>
+
+        <!-- Data Orang Tua -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-xs space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <span class="text-slate-400 block">Orang Tua / Wali:</span>
+              <span id="ppdb-detail-parentname" class="font-bold text-slate-800 text-sm"></span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">Pekerjaan:</span>
+              <span id="ppdb-detail-parentjob" class="font-bold text-slate-800 text-sm"></span>
+            </div>
+          </div>
+          <div>
+            <span class="text-slate-400 block">WhatsApp:</span>
+            <div class="flex items-center gap-3 mt-1">
+              <span id="ppdb-detail-phone" class="font-mono font-bold text-slate-800 text-sm"></span>
+              <a id="ppdb-detail-wa-btn" href="#" target="_blank" class="px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-bold text-xs flex items-center gap-1.5">
+                <i class="fa-brands fa-whatsapp"></i> Chat WA
+              </a>
+            </div>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Alamat Domisili:</span>
+            <span id="ppdb-detail-address" class="text-slate-700 block mt-0.5"></span>
+          </div>
+        </div>
+
+        <!-- Bukti Transfer Awal (DP / Lunas) -->
+        <div class="bg-sky-50/70 p-4 rounded-2xl border border-sky-200 text-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sky-900 text-sm">Bukti Pembayaran Awal (DP / Lunas)</h4>
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold text-[11px]">Tahap 1</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <span class="text-slate-500 block">Nominal Transfer:</span>
+              <strong id="ppdb-detail-dpamount" class="text-sm text-teal-800">-</strong>
+            </div>
+            <div>
+              <span class="text-slate-500 block">Rekening Pengirim:</span>
+              <strong id="ppdb-detail-dpsender" class="text-sm text-slate-800">-</strong>
+            </div>
+          </div>
+          <div id="ppdb-detail-dpwrap" class="hidden pt-1">
+            <span class="text-slate-500 block mb-1.5">Foto Struk / Bukti Transfer (Klik gambar untuk memperbesar):</span>
+            <img id="ppdb-detail-dpproof" src="" onclick="previewGalleryImage(this.src, 'Bukti Transfer Awal PPDB')" class="max-h-56 rounded-xl border border-slate-300 cursor-zoom-in bg-white">
+          </div>
+        </div>
+
+        <!-- Bukti Transfer Pelunasan -->
+        <div id="ppdb-detail-pelunasanbox" class="hidden bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200 text-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-emerald-900 text-sm">Bukti Pembayaran Pelunasan</h4>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">Tahap 4</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <span class="text-slate-500 block">Nominal Pelunasan:</span>
+              <strong id="ppdb-detail-pelunasanamount" class="text-sm text-emerald-800">-</strong>
+            </div>
+            <div>
+              <span class="text-slate-500 block">Rekening Pengirim:</span>
+              <strong id="ppdb-detail-pelunasansender" class="text-sm text-slate-800">-</strong>
+            </div>
+          </div>
+          <div class="pt-1">
+            <span class="text-slate-500 block mb-1.5">Foto Bukti Pelunasan (Klik gambar untuk memperbesar):</span>
+            <img id="ppdb-detail-pelunasanproof" src="" onclick="previewGalleryImage(this.src, 'Bukti Pelunasan PPDB')" class="max-h-56 rounded-xl border border-slate-300 cursor-zoom-in bg-white">
+          </div>
+        </div>
+
+        <!-- Form Verifikasi Admin -->
+        <form onsubmit="handleSavePPDBStatus(event)" class="bg-amber-50/80 p-4 rounded-2xl border border-amber-200 space-y-3">
+          <input type="hidden" id="ppdb-verify-id" value="">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Keputusan Verifikasi Panitia *</label>
+            <select id="ppdb-verify-status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="DP Terverifikasi">DP Terverifikasi (Buka Form Biodata Anak)</option>
+              <option value="Menunggu Verifikasi Pelunasan">Menunggu Verifikasi Pelunasan</option>
+              <option value="Lunas & Diterima">Lunas &amp; Diterima</option>
+              <option value="Diterima">Diterima</option>
+              <option value="Cadangan">Cadangan</option>
+              <option value="Ditolak">Ditolak (Minta Upload Ulang)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Panitia (Tampil ke Wali Murid jika ditolak)</label>
+            <textarea id="ppdb-verify-notes" rows="2" placeholder="Contoh: Bukti transfer valid, silakan lengkapi biodata anak." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none"></textarea>
+          </div>
+          <div class="flex items-center justify-end gap-2.5">
+            <button type="button" onclick="closePPDBDetailModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs">Tutup</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs">Simpan Verifikasi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="image-lightbox-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md items-center justify-center p-4">
+    <div class="max-w-3xl w-full bg-slate-900 rounded-3xl overflow-hidden relative shadow-2xl">
+      <button onclick="closeLightbox()" class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-white text-slate-800 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="max-h-[75vh] flex items-center justify-center bg-black/50">
+        <img id="lightbox-img" src="" class="max-h-[75vh] w-auto object-contain">
+      </div>
+      <div class="p-4 bg-slate-800 text-white flex items-center justify-between">
+        <h5 id="lightbox-title" class="font-bold text-sm truncate"></h5>
+        <button onclick="closeLightbox()" class="text-xs text-slate-300 hover:text-white font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
