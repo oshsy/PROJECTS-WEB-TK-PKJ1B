@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const hash = window.location.hash.replace('#', '');
   // <!-- EDIT/ADD FRONT END 3 -->
-  const validTabs = ['overview', 'profile', 'articles', 'gallery', 'teachers', 'ppdb', 'payment-settings', 'inbox'];
+  const validTabs = ['overview', 'profile', 'articles', 'gallery', 'teachers', 'ppdb', 'payment-settings'];
   // <!-- END EDIT/ADD FRONT END 3 -->
   if (validTabs.includes(hash)) {
     switchTab(hash);
@@ -28,10 +28,133 @@ document.addEventListener('DOMContentLoaded', () => {
   setupImageUploadHelpers();
   updateHeaderInfo();
 
-  window.addEventListener('kindergarten_db_updated', () => {
-    refreshCurrentView();
-  });
+  initAdminLiveSync();
 });
+
+let lastAdminDbRaw = '';
+let knownPPDBIds = new Set();
+
+function seedKnownPPDBIds() {
+  const list = KindergartenDB.getPPDB() || [];
+  knownPPDBIds = new Set(list.map(x => x.id));
+}
+
+function updateAdminSyncLabel(manual) {
+  const lbl = document.getElementById('admin-ppdb-sync-text');
+  if (!lbl) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  lbl.textContent = (manual ? '✓ Diperbarui' : 'Live Sync') + ` • ${hh}:${mm}:${ss}`;
+}
+
+function syncOpenPPDBModal() {
+  const modal = document.getElementById('ppdb-detail-modal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  const id = getInputValue('ppdb-verify-id');
+  if (!id) return;
+  const item = KindergartenDB.getPPDBById(id);
+  if (!item) return;
+
+  document.getElementById('ppdb-detail-childname').textContent = item.childName;
+  document.getElementById('ppdb-detail-nickname').textContent = item.nickname || '-';
+  document.getElementById('ppdb-detail-gender').textContent = item.gender || '-';
+  document.getElementById('ppdb-detail-ttl').textContent = `${item.birthPlace || '-'}, ${item.birthDate || '-'}`;
+  document.getElementById('ppdb-detail-program').textContent = item.programClass;
+  document.getElementById('ppdb-detail-regdate').textContent = item.registerDate;
+  document.getElementById('ppdb-detail-parentname').textContent = item.parentName;
+  document.getElementById('ppdb-detail-parentjob').textContent = item.parentJob || '-';
+  document.getElementById('ppdb-detail-phone').textContent = item.parentPhone;
+  document.getElementById('ppdb-detail-address').textContent = item.address || '-';
+
+  const nikEl = document.getElementById('ppdb-detail-nik');
+  if (nikEl) nikEl.textContent = item.childNik || '-';
+
+  const dpAmt = document.getElementById('ppdb-detail-dpamount');
+  const dpSnd = document.getElementById('ppdb-detail-dpsender');
+  const dpWrap = document.getElementById('ppdb-detail-dpwrap');
+  const dpImg = document.getElementById('ppdb-detail-dpproof');
+  const fState = document.getElementById('ppdb-detail-formstate');
+
+  if (dpAmt) dpAmt.textContent = item.dpAmount || 'Belum diisi';
+  if (dpSnd) dpSnd.textContent = item.dpSender || '-';
+  if (fState) fState.textContent = item.formCompleted ? 'Biodata Lengkap ✓' : 'Tahap 1 (Transfer Awal)';
+  if (dpWrap && dpImg && item.dpProof) {
+    dpImg.src = item.dpProof;
+    dpWrap.classList.remove('hidden');
+  }
+
+  const pelBox = document.getElementById('ppdb-detail-pelunasanbox');
+  const pelAmt = document.getElementById('ppdb-detail-pelunasanamount');
+  const pelSnd = document.getElementById('ppdb-detail-pelunasansender');
+  const pelImg = document.getElementById('ppdb-detail-pelunasanproof');
+  if (pelBox && (item.pelunasanProof || item.pelunasanAmount)) {
+    pelBox.classList.remove('hidden');
+    if (pelAmt) pelAmt.textContent = item.pelunasanAmount || '-';
+    if (pelSnd) pelSnd.textContent = item.pelunasanSender || '-';
+    if (pelImg && item.pelunasanProof) pelImg.src = item.pelunasanProof;
+  }
+}
+
+function syncAdminLiveState(manualTriggered = false) {
+  if (KindergartenDB.reload) KindergartenDB.reload();
+  lastAdminDbRaw = localStorage.getItem('kindergartenDB_v1') || '';
+
+  const currentList = KindergartenDB.getPPDB() || [];
+  const newlyArrived = currentList.filter(x => x && x.id && !knownPPDBIds.has(x.id));
+  if (newlyArrived.length > 0) {
+    newlyArrived.forEach(x => {
+      showToast(`Pendaftar PPDB baru masuk: ${x.childName} (${x.programClass})`, 'info');
+    });
+  }
+  knownPPDBIds = new Set(currentList.map(x => x.id));
+
+  updateHeaderInfo();
+  updateAdminSyncLabel(manualTriggered);
+
+  if (manualTriggered) {
+    refreshCurrentView();
+    syncOpenPPDBModal();
+    showToast('Data dashboard berhasil disegarkan.', 'success');
+    return;
+  }
+
+  // Refresh otomatis pada tab tampilan data (tanpa menimpa input form yang sedang diketik admin)
+  if (AdminState.currentTab === 'overview' || AdminState.currentTab === 'ppdb') {
+    refreshCurrentView();
+  }
+  syncOpenPPDBModal();
+}
+
+function initAdminLiveSync() {
+  seedKnownPPDBIds();
+  lastAdminDbRaw = localStorage.getItem('kindergartenDB_v1') || '';
+  updateAdminSyncLabel(false);
+
+  window.addEventListener('kindergarten_db_updated', () => {
+    syncAdminLiveState(false);
+  });
+  window.addEventListener('storage', (e) => {
+    if (!e.key || e.key === 'kindergartenDB_v1') {
+      syncAdminLiveState(false);
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncAdminLiveState(false);
+  });
+  window.addEventListener('focus', () => {
+    syncAdminLiveState(false);
+  });
+
+  setInterval(() => {
+    const currentRaw = localStorage.getItem('kindergartenDB_v1') || '';
+    if (currentRaw !== lastAdminDbRaw) {
+      lastAdminDbRaw = currentRaw;
+      syncAdminLiveState(false);
+    }
+  }, 1000);
+}
 
 function updateHeaderInfo() {
   const profile = KindergartenDB.getProfile();
@@ -41,15 +164,6 @@ function updateHeaderInfo() {
   // <!-- END EDIT/ADD FRONT END 3 -->
 
   const stats = KindergartenDB.getStats();
-  const inboxBadges = document.querySelectorAll('.inbox-unread-count');
-  inboxBadges.forEach(el => {
-    el.textContent = stats.unreadInbox;
-    if (stats.unreadInbox > 0) {
-      el.classList.remove('hidden');
-    } else {
-      el.classList.add('hidden');
-    }
-  });
 
   const ppdbBadges = document.querySelectorAll('.ppdb-pending-count');
   ppdbBadges.forEach(el => {
@@ -97,7 +211,6 @@ function switchTab(tabId) {
       // <!-- EDIT/ADD FRONT END 3 -->
       'payment-settings': 'Pengaturan Rekening & Rincian Biaya PPDB',
       // <!-- END EDIT/ADD FRONT END 3 -->
-      inbox: 'Kotak Pesan Masuk (Inbox)'
     };
     breadcrumbEl.textContent = titles[tabId] || 'Dashboard';
   }
@@ -138,9 +251,7 @@ function renderTabContent(tabId) {
       renderPaymentSettingsTab();
       break;
     // <!-- END EDIT/ADD FRONT END 3 -->
-    case 'inbox':
-      renderInboxTab();
-      break;
+
   }
 }
 
@@ -275,8 +386,7 @@ function renderOverviewTab() {
   document.getElementById('overview-pending-students').textContent = `${stats.pendingStudents} Menunggu`;
   document.getElementById('overview-total-gallery').textContent = stats.totalGallery;
   document.getElementById('overview-total-articles').textContent = stats.totalArticles;
-  document.getElementById('overview-total-inbox').textContent = stats.totalInbox;
-  document.getElementById('overview-unread-inbox').textContent = `${stats.unreadInbox} Baru`;
+
 
   const welcomeEl = document.getElementById('overview-welcome-name');
   if (welcomeEl) welcomeEl.textContent = profile.name;
@@ -1129,12 +1239,79 @@ const PAYMENT_PROGRAM_KEYS = [
   'Kelompok B (5-6 Tahun)'
 ];
 
+const PAYMENT_ACCOUNT_DEFAULTS = {
+  'pay-bankName': 'BANK SYARIAH INDONESIA (BSI)',
+  'pay-accountNumber': '7297224586',
+  'pay-accountHolder': 'Putri Mardika Mardayanti',
+  'pay-bankName2': 'BANK RAKYAT INDONESIA (BRI)',
+  'pay-accountNumber2': '006701006532536',
+  'pay-accountHolder2': 'Putri Mardika Mardayanti',
+  'pay-waAdmin': '6285648409001'
+};
+
+function ensurePaymentInputsFilled() {
+  Object.keys(PAYMENT_ACCOUNT_DEFAULTS).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && !el.value.trim()) {
+      el.value = PAYMENT_ACCOUNT_DEFAULTS[id];
+    }
+  });
+}
+
+function resetPaymentAccountDefaults() {
+  Object.keys(PAYMENT_ACCOUNT_DEFAULTS).forEach((id) => {
+    setInputValue(id, PAYMENT_ACCOUNT_DEFAULTS[id]);
+  });
+  showToast('Kolom rekening dikembalikan ke default Putri Mardika Mardayanti (BSI & BRI).', 'info');
+}
+
+document.addEventListener('blur', (e) => {
+  if (e.target && e.target.classList && e.target.classList.contains('pay-auto-default')) {
+    const fallback = e.target.getAttribute('data-default') || PAYMENT_ACCOUNT_DEFAULTS[e.target.id] || '';
+    if (!e.target.value.trim() && fallback) {
+      e.target.value = fallback;
+    }
+  }
+}, true);
+
 function renderPaymentSettingsTab() {
   const ps = KindergartenDB.getPaymentSettings();
-  setInputValue('pay-bankName', ps.bankName);
-  setInputValue('pay-accountNumber', ps.accountNumber);
-  setInputValue('pay-accountHolder', ps.accountHolder);
-  setInputValue('pay-waAdmin', ps.waAdmin);
+  const bankName = (ps.bankName || '').trim() || PAYMENT_ACCOUNT_DEFAULTS['pay-bankName'];
+  const accountNumber = (ps.accountNumber || '').trim() || PAYMENT_ACCOUNT_DEFAULTS['pay-accountNumber'];
+  const accountHolder = (ps.accountHolder || '').trim() || PAYMENT_ACCOUNT_DEFAULTS['pay-accountHolder'];
+  const bankName2 = (ps.bankName2 || '').trim() || PAYMENT_ACCOUNT_DEFAULTS['pay-bankName2'];
+  const accountNumber2 = (ps.accountNumber2 || '').trim() || PAYMENT_ACCOUNT_DEFAULTS['pay-accountNumber2'];
+  const accountHolder2 = (ps.accountHolder2 || '').trim() || PAYMENT_ACCOUNT_DEFAULTS['pay-accountHolder2'];
+  const waAdmin = (ps.waAdmin || '').trim() || PAYMENT_ACCOUNT_DEFAULTS['pay-waAdmin'];
+
+  setInputValue('pay-bankName', bankName);
+  setInputValue('pay-accountNumber', accountNumber);
+  setInputValue('pay-accountHolder', accountHolder);
+  setInputValue('pay-bankName2', bankName2);
+  setInputValue('pay-accountNumber2', accountNumber2);
+  setInputValue('pay-accountHolder2', accountHolder2);
+  setInputValue('pay-waAdmin', waAdmin);
+  ensurePaymentInputsFilled();
+
+  if (
+    ps.bankName !== bankName ||
+    ps.accountNumber !== accountNumber ||
+    ps.accountHolder !== accountHolder ||
+    ps.bankName2 !== bankName2 ||
+    ps.accountNumber2 !== accountNumber2 ||
+    ps.accountHolder2 !== accountHolder2 ||
+    ps.waAdmin !== waAdmin
+  ) {
+    KindergartenDB.updatePaymentSettings({
+      bankName,
+      accountNumber,
+      accountHolder,
+      bankName2,
+      accountNumber2,
+      accountHolder2,
+      waAdmin
+    });
+  }
 
   const container = document.getElementById('payment-programs-container');
   if (!container) return;
@@ -1229,6 +1406,7 @@ function recalcAdminProgramTotal(pIdx) {
 
 function handleSavePaymentSettings(e) {
   if (e) e.preventDefault();
+  ensurePaymentInputsFilled();
   const programs = {};
 
   PAYMENT_PROGRAM_KEYS.forEach((progKey, pIdx) => {
@@ -1247,6 +1425,9 @@ function handleSavePaymentSettings(e) {
     bankName: getInputValue('pay-bankName').trim(),
     accountNumber: getInputValue('pay-accountNumber').trim(),
     accountHolder: getInputValue('pay-accountHolder').trim(),
+    bankName2: getInputValue('pay-bankName2').trim(),
+    accountNumber2: getInputValue('pay-accountNumber2').trim(),
+    accountHolder2: getInputValue('pay-accountHolder2').trim(),
     waAdmin: getInputValue('pay-waAdmin').replace(/\D/g, ''),
     programs
   });
@@ -1254,82 +1435,6 @@ function handleSavePaymentSettings(e) {
   showToast('Pengaturan rekening & rincian biaya PPDB berhasil disimpan!', 'success');
 }
 // <!-- END EDIT/ADD FRONT END 3 -->
-
-// =========================================================================
-// 8. INBOX / PESAN MASUK DARI WEBSITE
-// =========================================================================
-function renderInboxTab() {
-  const inbox = KindergartenDB.getInbox();
-  const container = document.getElementById('inbox-messages-list');
-  if (!container) return;
-
-  if (!inbox.length) {
-    container.innerHTML = `<div class="p-12 text-center text-slate-400 text-sm">Kotak masuk masih kosong. Belum ada pesan dari pengunjung website.</div>`;
-    return;
-  }
-
-  container.innerHTML = inbox.map(msg => `
-    <div class="p-5 rounded-2xl border ${msg.isRead ? 'bg-white border-slate-200' : 'bg-teal-50/50 border-teal-200 shadow-sm'} transition space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl ${msg.isRead ? 'bg-slate-100 text-slate-600' : 'bg-teal-600 text-white'} flex items-center justify-center font-bold text-sm">
-            <i class="fa-solid fa-envelope"></i>
-          </div>
-          <div>
-            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-              <span>${msg.name}</span>
-              ${!msg.isRead ? '<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">Baru</span>' : ''}
-            </h4>
-            <p class="text-xs text-slate-500">
-              <i class="fa-brands fa-whatsapp text-teal-700"></i> ${msg.phone} • <i class="fa-regular fa-envelope"></i> ${msg.email}
-            </p>
-          </div>
-        </div>
-
-        <div class="text-xs text-slate-400 flex items-center gap-2">
-          <span>${msg.date}</span>
-        </div>
-      </div>
-
-      <div class="bg-white/80 p-3.5 rounded-xl border border-slate-100">
-        <p class="text-xs font-bold text-slate-700 mb-1">Subjek: ${msg.subject}</p>
-        <p class="text-sm text-slate-600 leading-relaxed">${msg.message.replace(/\n/g, '<br>')}</p>
-      </div>
-
-      <div class="flex items-center justify-between pt-1">
-        <div class="flex items-center gap-2">
-          <!-- EDIT/ADD FRONT END 3 -->
-          <a href="https://wa.me/${(msg.phone || '').replace(/[^0-9]/g, '')}?text=Assalamu'alaikum%20Bapak%2FIbu%20${encodeURIComponent(msg.name)},%20merespon%20pesan%20Anda%20ke%20Bustanul%20Athfal%20'Aisyiyah%20Pacitan%20mengenai%20'${encodeURIComponent(msg.subject)}':" target="_blank" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition flex items-center gap-1.5">
-            <i class="fa-brands fa-whatsapp"></i> Balas WhatsApp
-          </a>
-          <!-- END EDIT/ADD FRONT END 3 -->
-          <button onclick="handleToggleInboxRead('${msg.id}', ${!msg.isRead})" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-            ${msg.isRead ? 'Tandai Belum Dibaca' : 'Tandai Sudah Dibaca'}
-          </button>
-        </div>
-
-        <button onclick="handleDeleteInbox('${msg.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold">
-          <i class="fa-solid fa-trash-can"></i> Hapus
-        </button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function handleToggleInboxRead(id, status) {
-  KindergartenDB.markInboxRead(id, status);
-  renderInboxTab();
-  updateHeaderInfo();
-}
-
-function handleDeleteInbox(id) {
-  if (confirm('Hapus pesan ini dari kontak masuk?')) {
-    KindergartenDB.deleteMessage(id);
-    showToast('Pesan dihapus.', 'info');
-    renderInboxTab();
-    updateHeaderInfo();
-  }
-}
 
 function getInputValue(id) {
   const el = document.getElementById(id);

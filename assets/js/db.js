@@ -1,4 +1,4 @@
-﻿/**
+/**
  * db.js - Database sementara (localStorage) untuk CMS TK.
  * TAHAP FRONTEND: data hanya tersimpan di browser ini.
  * NANTI (backend): ganti ISI fungsi di bawah dengan panggilan Firebase/Supabase/REST API,
@@ -37,8 +37,11 @@
   function defaultPaymentSettings() {
     return {
       bankName: 'BANK SYARIAH INDONESIA (BSI)',
-      accountNumber: '7234567890',
-      accountHolder: "Bustanul Athfal 'Aisyiyah Pacitan",
+      accountNumber: '7297224586',
+      accountHolder: 'Putri Mardika Mardayanti',
+      bankName2: 'BANK RAKYAT INDONESIA (BRI)',
+      accountNumber2: '006701006532536',
+      accountHolder2: 'Putri Mardika Mardayanti',
       waAdmin: '6285648409001',
       programs: {
         'Kelas Adaptasi (KB)': {
@@ -78,14 +81,14 @@
         name: "Bustanul Athfal 'Aisyiyah Pacitan",
         tagline: 'MEMBENTUK GENERASI\nCERDAS & BERAKHLAK',
         subtagline: 'Pendidikan anak usia dini yang menumbuhkan generasi berakhlak, mandiri, cerdas, kreatif, dan ceria melalui metode belajar sambil bermain.',
-        npsn: '', accreditation: 'Terakreditasi A', foundedYear: '1973',
+        npsn: '', accreditation: 'Terakreditasi A', foundedYear: '1953',
         principalName: 'Nama Kepala Sekolah',
         principalTitle: 'Kepala Sekolah',
         principalSpeech: 'Pendidikan anak usia dini merupakan fondasi penting dalam perjalanan hidup anak. Di Bustanul Athfal, kami berkomitmen menciptakan lingkungan belajar yang aman, menyenangkan, dan penuh kasih sayang. Kami percaya bahwa setiap anak memiliki potensi unik yang patut dikembangkan. Melalui metode saintifik serta Learning Through Play, kami menanamkan nilai-nilai keagamaan, kemandirian anak sejak dini agar mereka siap melangkah ke masa depan dengan percaya diri.',
         principalPhoto: 'images/kepala-sekolah.jpg',
         vision: 'Mewujudkan generasi yang berakhlak mulia, sehat, mandiri, cerdas dan kreatif.',
         missions: ['Membiasakan perilaku islami dalam kehidupan sehari-hari', 'Membiasakan hidup sehat', 'Mengembangkan kemandirian anak melalui kegiatan life skill', 'Melatih dan mengembangkan kecerdasan anak dalam berpikir kritis', 'Menerapkan pembelajaran berbasis IT', 'Menyelenggarakan pembelajaran kreatif dan menyenangkan'],
-        history: "Bustanul Athfal 'Aisyiyah Pacitan berdiri pada 13 Maret 1973 di bawah naungan Pimpinan Daerah 'Aisyiyah Kabupaten Pacitan.",
+        history: "Bustanul Athfal 'Aisyiyah Pacitan berdiri pada 13 Maret 1953 di bawah naungan Pimpinan Daerah 'Aisyiyah Kabupaten Pacitan.",
         phone: '085648409001', whatsapp: '085648409001', email: '',
         address: 'Gedung 1: Jl. H. Samanhudi No.05 | Gedung 2: Jl. K.H. Dimyati No.19, Pacitan',
         operatingHours: 'Senin - Sabtu, 07.00 - 12.30 WIB',
@@ -101,8 +104,13 @@
     };
   }
   var cache = null;
+  var lastRawSnapshot = null;
   function load() {
-    if (cache) return cache;
+        var currentRawCheck = null;
+    try { currentRawCheck = localStorage.getItem(KEY); } catch (err) {}
+    if (cache && currentRawCheck === lastRawSnapshot) return cache;
+    cache = null;
+    lastRawSnapshot = currentRawCheck;
     var d = null;
     try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     var s = seed();
@@ -112,6 +120,18 @@
 
     var defPay = defaultPaymentSettings();
     d.paymentSettings = Object.assign({}, defPay, d.paymentSettings || {});
+    if (!String(d.paymentSettings.bankName || '').trim()) d.paymentSettings.bankName = defPay.bankName;
+    if (!String(d.paymentSettings.accountNumber || '').trim() || d.paymentSettings.accountNumber === '7234567890') {
+      d.paymentSettings.bankName = defPay.bankName;
+      d.paymentSettings.accountNumber = defPay.accountNumber;
+    }
+    if (!String(d.paymentSettings.accountHolder || '').trim() || d.paymentSettings.accountHolder === "Bustanul Athfal 'Aisyiyah Pacitan") {
+      d.paymentSettings.accountHolder = defPay.accountHolder;
+    }
+    if (!String(d.paymentSettings.bankName2 || '').trim()) d.paymentSettings.bankName2 = defPay.bankName2;
+    if (!String(d.paymentSettings.accountNumber2 || '').trim()) d.paymentSettings.accountNumber2 = defPay.accountNumber2;
+    if (!String(d.paymentSettings.accountHolder2 || '').trim()) d.paymentSettings.accountHolder2 = defPay.accountHolder2;
+    if (!String(d.paymentSettings.waAdmin || '').trim()) d.paymentSettings.waAdmin = defPay.waAdmin;
     d.paymentSettings.programs = Object.assign({}, defPay.programs, (d.paymentSettings && d.paymentSettings.programs) || {});
 
     if (d.teachers.length < s.teachers.length && d.teachers.every(function (t) { return /^\[Nama Guru \d+\]$/.test(t.name); })) {
@@ -123,10 +143,31 @@
     });
     return (cache = d);
   }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(cache)); }
-    catch (e) { alert('Penyimpanan penuh. Gunakan foto yang lebih kecil (maks ±500KB).'); return false; }
+  var syncChannel = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      syncChannel = new BroadcastChannel('kindergarten_db_sync');
+    }
+  } catch (e) {}
+
+  function notifyDbUpdated(broadcastExternal) {
     try { window.dispatchEvent(new Event('kindergarten_db_updated')); } catch (e) {}
+    if (broadcastExternal && syncChannel) {
+      try { syncChannel.postMessage({ key: KEY, ts: Date.now() }); } catch (e) {}
+    }
+  }
+
+  function save() {
+    var serialized = '';
+    try {
+      serialized = JSON.stringify(cache);
+      localStorage.setItem(KEY, serialized);
+      lastRawSnapshot = serialized;
+    } catch (e) {
+      alert('Penyimpanan penuh. Gunakan foto yang lebih kecil (maks ±500KB).');
+      return false;
+    }
+    notifyDbUpdated(true);
     return true;
   }
   function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
@@ -139,8 +180,27 @@
   }
   function remove(list, id) { var i = list.findIndex(function (x) { return x.id === id; }); if (i >= 0) list.splice(i, 1); save(); }
 
+  window.addEventListener('storage', function (e) {
+    if (!e.key || e.key === KEY) {
+      cache = null;
+      lastRawSnapshot = null;
+      notifyDbUpdated(false);
+    }
+  });
+
+  if (syncChannel) {
+    syncChannel.onmessage = function (e) {
+      if (e && e.data && e.data.key === KEY) {
+        cache = null;
+        lastRawSnapshot = null;
+        notifyDbUpdated(false);
+      }
+    };
+  }
+
   window.KindergartenDB = {
     init: function () { load(); if (!localStorage.getItem(KEY)) save(); },
+    reload: function () { cache = null; lastRawSnapshot = null; return load(); },
     getProfile: function () { return load().profile; },
     updateProfile: function (p) { var d = load(); d.profile = Object.assign({}, d.profile, p); save(); },
     getPaymentSettings: function () { return load().paymentSettings; },
@@ -156,8 +216,7 @@
         pendingStudents: d.ppdb.filter(function (x) {
           return x.status === 'Menunggu Verifikasi' || x.status === 'Menunggu Verifikasi Pelunasan';
         }).length,
-        totalGallery: d.gallery.length, totalArticles: d.articles.length, totalTeachers: d.teachers.length,
-        totalInbox: d.inbox.length, unreadInbox: d.inbox.filter(function (m) { return !m.isRead; }).length
+        totalGallery: d.gallery.length, totalArticles: d.articles.length, totalTeachers: d.teachers.length
       };
     },
     getTeachers: function () { return load().teachers; },
@@ -177,7 +236,24 @@
     addPPDB: function (r) {
       var d = load(), n = d.ppdb.length + 1;
       var o = Object.assign({ id: 'PPDB-' + new Date().getFullYear() + '-' + ('000' + n).slice(-3), status: 'Menunggu Verifikasi', registerDate: new Date().toISOString().slice(0, 10), notes: '' }, r);
-      d.ppdb.unshift(o); save(); return o;
+      d.ppdb.unshift(o);
+      if (!save()) {
+        d.ppdb.shift();
+        return null;
+      }
+      return o;
+    },
+    mergeRawState: function (rawStr) {
+      try {
+        var incoming = JSON.parse(rawStr);
+        if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.ppdb)) return false;
+        localStorage.setItem(KEY, rawStr);
+        cache = null;
+        lastRawSnapshot = null;
+        load();
+        try { window.dispatchEvent(new Event('kindergarten_db_updated')); } catch (e) {}
+        return true;
+      } catch (e) { return false; }
     },
     updatePPDB: function (id, patch) {
       var r = find(load().ppdb, id);
@@ -192,10 +268,7 @@
       var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
       return [cols.join(',')].concat(l.map(function (r) { return cols.map(function (c) { return q(r[c]); }).join(','); })).join('\n');
     },
-    getInbox: function () { return load().inbox; },
-    addMessage: function (m) { var o = Object.assign({ id: uid('M'), date: new Date().toISOString().slice(0, 10), isRead: false }, m); load().inbox.unshift(o); save(); return o; },
-    markInboxRead: function (id, status) { var m = find(load().inbox, id); if (m) { m.isRead = status !== false; save(); } },
-    deleteMessage: function (id) { remove(load().inbox, id); },
+
     getSections: function () { return load().sections.slice().sort(function (a, b) { return a.order - b.order; }); },
     toggleSection: function (id, enabled) { var s = find(load().sections, id); if (s && s.canToggle) { s.enabled = !!enabled; save(); } },
     reorderSection: function (id, dir) {
@@ -210,4 +283,15 @@
     },
     resetToDefaults: function () { cache = seed(); save(); cache = null; }
   };
+})();
+// migrate_1957_to_1953
+(function () {
+  try {
+    var k = 'kindergartenDB_v1';
+    var raw = localStorage.getItem(k);
+    if (raw && (raw.indexOf('1973') !== -1 || raw.indexOf('1957') !== -1)) {
+      localStorage.setItem(k, raw.replace(/1973|1957/g, '1953'));
+      if (window.KindergartenDB && KindergartenDB.reload) KindergartenDB.reload();
+    }
+  } catch (e) {}
 })();
