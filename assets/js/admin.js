@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Kindergarten Admin Dashboard - Core Application Logic
  * Menangani semua modul: Overview, Profil, Berita, Galeri, Guru, PPDB, Pengaturan Biaya, & Inbox
  */
@@ -592,7 +592,7 @@ function renderArticlesTab() {
     tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400 text-sm">Tidak ada artikel atau pengumuman yang cocok dengan pencarian.</td></tr>`;
     return;
   }
-
+/**PERLU EDIT FRONT END 3 */
   tbody.innerHTML = filtered.map(item => `
     <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
       <td class="py-3 px-4">
@@ -715,7 +715,7 @@ function confirmDeleteArticle(id, title) {
     renderArticlesTab();
   }
 }
-
+// ------------------------------------------------------------------------------
 // =========================================================================
 // 4. MANAJEMEN GALERI & KEGIATAN (CRUD)
 // =========================================================================
