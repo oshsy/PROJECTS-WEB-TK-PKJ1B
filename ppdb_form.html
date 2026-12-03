@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pendaftaran &amp; Pembayaran PPDB - Bustanul Athfal 'Aisyiyah Pacitan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="icon" type="image/png" href="images/logo.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="extras.css">
@@ -129,6 +127,107 @@
     padding: 16px;
     margin-bottom: 16px;
   }
+  .bank-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .bank-opt-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    border: 2px solid #fde68a;
+    background: #fff;
+    border-radius: 14px;
+    padding: 13px;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .bank-opt-card:hover { border-color: #f59e0b; }
+  .bank-opt-card.active {
+    border-color: var(--teal);
+    background: #f0faf8;
+    box-shadow: 0 4px 14px rgba(19,105,95,.12);
+  }
+  .bank-opt-card input { display: none; }
+  .bank-opt-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 2.5em;
+    margin-bottom: 8px;
+  }
+  .bank-opt-radio {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    flex-shrink: 0;
+    margin-top: 2px;
+    position: relative;
+    transition: .2s;
+  }
+  .bank-opt-card.active .bank-opt-radio {
+    border-color: var(--teal);
+    background: var(--teal);
+    box-shadow: inset 0 0 0 3px #fff;
+  }
+  .bank-opt-title {
+    font-size: .75rem;
+    line-height: 1.35;
+    font-weight: 900;
+    color: #92400e;
+    display: block;
+  }
+  .bank-opt-card.active .bank-opt-title { color: var(--teal); }
+  .bank-opt-rek {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: .95rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .3px;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .bank-opt-card.active .bank-opt-rek {
+    background: #fff;
+    border-color: #bce3dd;
+  }
+  .bank-opt-rek span {
+    display: block;
+    text-align: center;
+    white-space: nowrap;
+    user-select: all;
+  }
+  .bank-opt-rek .btn-copy {
+    width: 100%;
+    text-align: center;
+    padding: 5px 10px;
+    font-size: .74rem;
+    border-radius: 8px;
+  }
+  .bank-opt-owner {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px dashed #e2e8f0;
+    font-size: .74rem;
+    line-height: 1.35;
+    color: #475569;
+    font-weight: 600;
+  }
+  @media (max-width: 640px) {
+    .bank-options { grid-template-columns: 1fr; }
+    .bank-opt-top { min-height: auto; }
+  }
   .bank-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
   .bank-name { font-size: .86rem; font-weight: 900; color: #92400e; text-transform: uppercase; }
   .rek-row {
@@ -250,7 +349,7 @@
   .hidden { display: none !important; }
 
   @media (max-width: 820px) {
-    .ppdb-grid, .flow-steps, .f-row-2, .scheme-cards, .info-strip { grid-template-columns: 1fr; }
+    .ppdb-grid, .flow-steps, .f-row-2, .scheme-cards, .bank-options, .info-strip { grid-template-columns: 1fr; }
     .p-card-sticky { position: static; }
   }
   @media print {
@@ -259,7 +358,57 @@
     #printable-receipt { position: absolute; left: 0; top: 0; width: 100%; border: 1px solid #000; }
     .no-print { display: none !important; }
   }
+  .portal-sync-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    font-size: .78rem;
+    font-weight: 700;
+  }
+  .portal-sync-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, .2);
+    flex-shrink: 0;
+  }
+  .btn-sync-now {
+    background: #fff;
+    border: 1px solid #86efac;
+    color: #15803d;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: .74rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .btn-sync-now:hover {
+    background: #dcfce7;
+  }
 </style>
+  <style id="local-font-override">
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Fredoka', sans-serif;
+    }
+  </style>
 </head>
 <body>
 
@@ -380,14 +529,37 @@
 
             <div class="bank-box">
               <div class="bank-head">
-                <span class="bank-name" id="disp-bank-name">BANK SYARIAH INDONESIA (BSI)</span>
-                <span class="st-pill st-ok">Rekening Resmi PPDB</span>
+                <span class="bank-name">PILIH REKENING TUJUAN TRANSFER</span>
+                <span class="st-pill st-ok">2 Opsi Rekening Resmi</span>
               </div>
-              <div class="rek-row">
-                <span class="rek-num" id="disp-rek-num">7234567890</span>
-                <button type="button" class="btn-copy" onclick="copyText(document.getElementById('disp-rek-num').textContent, this)">Salin No. Rekening</button>
+              <div class="bank-options">
+                <label class="bank-opt-card active" id="opt-bank-1" onclick="selectBankOption(1)">
+                  <input type="radio" name="targetBankOpt" value="1" checked>
+                  <div class="bank-opt-top">
+                    <span class="bank-opt-radio"></span>
+                    <span class="bank-opt-title" id="disp-bank-name-1">BANK SYARIAH INDONESIA (BSI)</span>
+                  </div>
+                  <div class="bank-opt-rek">
+                    <span id="disp-rek-num-1">7297224586</span>
+                    <button type="button" class="btn-copy" onclick="event.stopPropagation(); copyText(document.getElementById('disp-rek-num-1').textContent, this)">Salin</button>
+                  </div>
+                  <div class="bank-opt-owner">a.n. <strong id="disp-rek-owner-1">Putri Mardika Mardayanti</strong></div>
+                </label>
+
+                <label class="bank-opt-card" id="opt-bank-2" onclick="selectBankOption(2)">
+                  <input type="radio" name="targetBankOpt" value="2">
+                  <div class="bank-opt-top">
+                    <span class="bank-opt-radio"></span>
+                    <span class="bank-opt-title" id="disp-bank-name-2">BANK RAKYAT INDONESIA (BRI)</span>
+                  </div>
+                  <div class="bank-opt-rek">
+                    <span id="disp-rek-num-2">006701006532536</span>
+                    <button type="button" class="btn-copy" onclick="event.stopPropagation(); copyText(document.getElementById('disp-rek-num-2').textContent, this)">Salin</button>
+                  </div>
+                  <div class="bank-opt-owner">a.n. <strong id="disp-rek-owner-2">Putri Mardika Mardayanti</strong></div>
+                </label>
               </div>
-              <p style="font-size:.82rem;color:#78350f;">Atas Nama: <strong id="disp-rek-owner">Bustanul Athfal 'Aisyiyah Pacitan</strong></p>
+              <p style="font-size:.8rem;color:#78350f;margin:0;">Silakan pilih salah satu rekening di atas atas nama <strong id="disp-rek-owner-note">Putri Mardika Mardayanti</strong>, lalu unggah bukti transfernya.</p>
             </div>
 
             <div class="f-row-2">
@@ -466,9 +638,10 @@
           </div>
           <div class="info-cell">
             <small>Status Saat Ini</small>
-            <span class="st-pill st-wait">Menunggu Verifikasi</span>
+            <span class="st-pill st-wait" id="out-reg-status">Menunggu Verifikasi</span>
           </div>
         </div>
+        <div id="out-reg-live-alert" class="hidden"></div>
 
         <div class="f-row-2">
           <button type="button" class="btn-submit-teal" onclick="goToPortalWithId()">Cek Status &amp; Lanjutkan →</button>
@@ -490,7 +663,14 @@
         </form>
       </div>
 
-      <div id="portal-result" class="hidden">
+                <div id="portal-result" class="hidden">
+            <div class="portal-sync-bar">
+              <div class="portal-sync-left">
+                <span class="sync-dot"></span>
+                <span id="portal-sync-text">Data tersinkron otomatis dengan Admin</span>
+              </div>
+              <button type="button" class="btn-sync-now" onclick="handleSearchPortal(null, false)">↻ Refresh Status</button>
+            </div>
         <div class="p-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
             <div>
@@ -686,14 +866,48 @@
   </div>
 </footer>
 
-<script src="assets/js/db.js"></script>
+<script src="assets/js/db.js">  if (location.protocol === 'file:') {
+    document.addEventListener('DOMContentLoaded', function () {
+      var wrap = document.querySelector('.ppdb-wrap');
+      if (wrap && !document.getElementById('file-protocol-warn')) {
+        var warn = document.createElement('div');
+        warn.id = 'file-protocol-warn';
+        warn.style.cssText = 'background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;padding:12px 16px;border-radius:14px;margin-bottom:16px;font-size:.82rem;line-height:1.5;';
+        warn.innerHTML = '<strong>Perhatian Mode File Lokal (file:///):</strong> Browser memisahkan penyimpanan antar file HTML jika dibuka langsung tanpa server lokal. Jalankan lewat <strong>VS Code Live Server / http://localhost</strong> agar data pendaftaran otomatis muncul di <code>admin.html</code>.';
+        wrap.insertBefore(warn, wrap.firstChild);
+      }
+    });
+  }
+
+  function pushStateToOpener() {
+    if (window.opener && !window.opener.closed) {
+      try {
+        window.opener.postMessage({
+          type: 'KINDERGARTEN_DB_SYNC',
+          raw: localStorage.getItem('kindergartenDB_v1') || ''
+        }, '*');
+      } catch (err) {}
+    }
+  }
+
+  window.addEventListener('kindergarten_db_updated', pushStateToOpener);
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'KINDERGARTEN_DB_SYNC' && e.data.raw && window.KindergartenDB && KindergartenDB.mergeRawState) {
+      KindergartenDB.mergeRawState(e.data.raw);
+    }
+  });
+</script>
 <script>
   KindergartenDB.init();
   var PAY_CFG = KindergartenDB.getPaymentSettings();
 
   var selectedScheme = 'DP';
+  var selectedBankOpt = 1;
   var uploadedBase64 = '';
   var lastCreatedId = '';
+  var lastKnownStatus = '';
+  var lastKnownItemSnapshot = '';
+  var lastRawDbSnapshot = '';
 
   function formatRp(n) {
     return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
@@ -714,11 +928,24 @@
     };
   }
 
+  function selectBankOption(opt) {
+    selectedBankOpt = opt === 2 ? 2 : 1;
+    document.getElementById('opt-bank-1').classList.toggle('active', selectedBankOpt === 1);
+    document.getElementById('opt-bank-2').classList.toggle('active', selectedBankOpt === 2);
+  }
+
   function initBankUI() {
+    if (KindergartenDB.reload) KindergartenDB.reload();
     PAY_CFG = KindergartenDB.getPaymentSettings();
-    document.getElementById('disp-bank-name').textContent = PAY_CFG.bankName || 'BANK SYARIAH INDONESIA (BSI)';
-    document.getElementById('disp-rek-num').textContent = PAY_CFG.accountNumber || '7234567890';
-    document.getElementById('disp-rek-owner').textContent = PAY_CFG.accountHolder || "Bustanul Athfal 'Aisyiyah Pacitan";
+    document.getElementById('disp-bank-name-1').textContent = PAY_CFG.bankName || 'BANK SYARIAH INDONESIA (BSI)';
+    document.getElementById('disp-rek-num-1').textContent = PAY_CFG.accountNumber || '7297224586';
+    document.getElementById('disp-rek-owner-1').textContent = PAY_CFG.accountHolder || 'Putri Mardika Mardayanti';
+
+    document.getElementById('disp-bank-name-2').textContent = PAY_CFG.bankName2 || 'BANK RAKYAT INDONESIA (BRI)';
+    document.getElementById('disp-rek-num-2').textContent = PAY_CFG.accountNumber2 || '006701006532536';
+    document.getElementById('disp-rek-owner-2').textContent = PAY_CFG.accountHolder2 || PAY_CFG.accountHolder || 'Putri Mardika Mardayanti';
+
+    document.getElementById('disp-rek-owner-note').textContent = PAY_CFG.accountHolder || 'Putri Mardika Mardayanti';
     var y = document.getElementById('year');
     if (y) y.textContent = new Date().getFullYear();
   }
@@ -776,6 +1003,15 @@
     document.getElementById('tab-portal').classList.toggle('active', !isReg);
     document.getElementById('st-1').classList.toggle('active', isReg);
     document.getElementById('st-2').classList.toggle('active', !isReg);
+    if (!isReg) {
+      var qInput = document.getElementById('portal-query');
+      if (!qInput.value.trim() && lastCreatedId) {
+        qInput.value = lastCreatedId;
+      }
+      if (qInput.value.trim()) {
+        handleSearchPortal(null, true);
+      }
+    }
   }
 
   function copyText(txt, btn) {
@@ -794,12 +1030,12 @@
       var img = new Image();
       img.onload = function () {
         var canvas = document.createElement('canvas');
-        var maxW = 800;
+        var maxW = 640;
         var scale = img.width > maxW ? (maxW / img.width) : 1;
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        uploadedBase64 = canvas.toDataURL('image/jpeg', 0.75);
+        uploadedBase64 = canvas.toDataURL('image/jpeg', 0.62);
         var prev = document.getElementById(imgId);
         prev.src = uploadedBase64;
         prev.style.display = 'block';
@@ -828,12 +1064,16 @@
       return;
     }
 
-    var senderTxt = document.getElementById('in-sender').value.trim();
+    var targetBankLabel = selectedBankOpt === 2
+      ? (PAY_CFG.bankName2 || 'BRI') + ' (' + (PAY_CFG.accountNumber2 || '006701006532536') + ')'
+      : (PAY_CFG.bankName || 'BSI') + ' (' + (PAY_CFG.accountNumber || '7297224586') + ')';
+    var senderTxt = document.getElementById('in-sender').value.trim() + ' → ' + targetBankLabel;
     var created = KindergartenDB.addPPDB({
       childName: document.getElementById('in-childName').value.trim(),
       programClass: prog,
       parentName: document.getElementById('in-parentName').value.trim(),
       parentPhone: document.getElementById('in-parentPhone').value.trim(),
+      targetBank: targetBankLabel,
       paymentScheme: selectedScheme,
       dpAmount: formatRp(paidNum),
       dpNumeric: paidNum,
@@ -853,7 +1093,12 @@
       formCompleted: false
     });
 
+    if (!created) {
+      alert('Pendaftaran gagal disimpan karena memori penyimpanan browser penuh. Silakan kompres foto bukti transfer atau hapus data lama di Admin.');
+      return;
+    }
     lastCreatedId = created.id;
+    try { sessionStorage.setItem('ba_last_ppdb_id', created.id); } catch (err) {}
     uploadedBase64 = '';
     document.getElementById('out-reg-id').textContent = created.id;
     document.getElementById('out-reg-amount').textContent = created.dpAmount + (selectedScheme === 'LUNAS' ? ' (Lunas)' : ' (DP)');
@@ -879,10 +1124,50 @@
     handleSearchPortal();
   }
 
-  function handleSearchPortal(e) {
+  function capturePortalDraftInputs() {
+    var draft = { values: {}, activeId: document.activeElement ? document.activeElement.id : '' };
+    var box = document.getElementById('portal-result');
+    if (!box) return draft;
+    box.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (!el.id || el.type === 'hidden' || el.type === 'file') return;
+      if (el.value && el.value.trim() !== '') {
+        draft.values[el.id] = el.value;
+      }
+    });
+    return draft;
+  }
+
+  function restorePortalDraftInputs(draft) {
+    if (!draft || !draft.values) return;
+    Object.keys(draft.values).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!el.value || el.value.trim() === '' || draft.activeId === id) {
+        el.value = draft.values[id];
+      }
+    });
+  }
+
+  function updatePortalSyncTimestamp(manualTriggered) {
+    var lbl = document.getElementById('portal-sync-text');
+    if (!lbl) return;
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, '0');
+    var mm = String(now.getMinutes()).padStart(2, '0');
+    var ss = String(now.getSeconds()).padStart(2, '0');
+    lbl.textContent = (manualTriggered ? '✓ Status terbaru dimuat' : 'Tersinkron otomatis') + ' • Pukul ' + hh + ':' + mm + ':' + ss;
+  }
+
+  function handleSearchPortal(e, silent) {
     if (e) e.preventDefault();
-    var q = document.getElementById('portal-query').value.trim().toLowerCase();
+    if (KindergartenDB.reload) KindergartenDB.reload();
+
+    var qInput = document.getElementById('portal-query');
+    var activeIdVal = (document.getElementById('active-ppdb-id').value || '').trim().toLowerCase();
+    var q = (qInput ? qInput.value : '').trim().toLowerCase() || activeIdVal;
     if (!q) return;
+
+    var draftInputs = silent ? capturePortalDraftInputs() : null;
 
     PAY_CFG = KindergartenDB.getPaymentSettings();
     var list = KindergartenDB.getPPDB();
@@ -894,13 +1179,23 @@
 
     var resBox = document.getElementById('portal-result');
     if (!item) {
-      alert('Data pendaftaran tidak ditemukan. Pastikan Nomor Registrasi atau Nomor WhatsApp sudah benar.');
+      if (!silent) alert('Data pendaftaran tidak ditemukan. Pastikan Nomor Registrasi atau Nomor WhatsApp sudah benar.');
       resBox.classList.add('hidden');
+      lastKnownStatus = '';
+      lastKnownItemSnapshot = '';
       return;
     }
 
+    lastKnownStatus = item.status || '';
+    lastKnownItemSnapshot = JSON.stringify(item);
+    lastCreatedId = item.id;
+    try { sessionStorage.setItem('ba_last_ppdb_id', item.id); } catch (err) {}
     resBox.classList.remove('hidden');
     document.getElementById('active-ppdb-id').value = item.id;
+    updatePortalSyncTimestamp(!silent);
+    if (draftInputs) {
+      setTimeout(function () { restorePortalDraftInputs(draftInputs); }, 0);
+    }
     document.getElementById('p-meta').textContent = item.id + ' • Tanggal Daftar: ' + (item.registerDate || '-');
     document.getElementById('p-child-name').textContent = item.childName + ' — ' + item.programClass;
     document.getElementById('p-parent-info').textContent = 'Orang Tua / Wali: ' + item.parentName + ' • WhatsApp: ' + item.parentPhone;
@@ -956,7 +1251,11 @@
         alertEl.innerHTML = '<div class="msg-box msg-ok"><strong>Pembayaran DP Terverifikasi!</strong> Silakan lengkapi biodata calon siswa di bawah ini. Untuk pelunasan sisa biaya, unggah bukti transfer pelunasan pada kolom di bawah.</div>';
         pelBox.classList.remove('hidden');
         document.getElementById('pel-sisa-txt').textContent = formatRp(sisa);
-        document.getElementById('pel-rek-txt').textContent = PAY_CFG.bankName + ' ' + PAY_CFG.accountNumber + ' a.n. ' + PAY_CFG.accountHolder;
+        document.getElementById('pel-rek-txt').textContent =
+          (PAY_CFG.bankName || 'BSI') + ' ' + (PAY_CFG.accountNumber || '7297224586') +
+          ' atau ' +
+          (PAY_CFG.bankName2 || 'BRI') + ' ' + (PAY_CFG.accountNumber2 || '006701006532536') +
+          ' a.n. ' + (PAY_CFG.accountHolder || 'Putri Mardika Mardayanti');
         document.getElementById('pel-amount').value = formatRp(sisa);
       } else if (item.status === 'Menunggu Verifikasi Pelunasan') {
         alertEl.innerHTML = '<div class="msg-box msg-wait"><strong>Bukti Pelunasan Sedang Diverifikasi Admin.</strong> Status lunas akan aktif setelah diverifikasi oleh panitia PPDB.</div>';
@@ -972,6 +1271,9 @@
       badgeEl.innerHTML = '<span class="st-pill st-no">✕ Ditolak</span>';
       alertEl.innerHTML = '<div class="msg-box msg-err"><strong>Verifikasi Ditolak.</strong> Catatan Panitia: ' + (item.notes || 'Foto bukti transfer kurang jelas atau nominal tidak sesuai. Silakan unggah ulang.') + '</div>';
       reupBox.classList.remove('hidden');
+    } else if (item.status === 'Cadangan') {
+      badgeEl.innerHTML = '<span class="st-pill st-wait">⏳ Cadangan</span>';
+      alertEl.innerHTML = '<div class="msg-box msg-wait"><strong>Status Pendaftaran: Cadangan.</strong> ' + (item.notes ? 'Catatan Panitia: ' + item.notes : 'Data Anda masuk dalam daftar cadangan panitia PPDB.') + '</div>';
     } else {
       badgeEl.innerHTML = '<span class="st-pill st-wait">⏳ ' + (item.status || 'Menunggu Verifikasi') + '</span>';
       alertEl.innerHTML = '<div class="msg-box msg-wait"><strong>Sedang Menunggu Verifikasi Panitia PPDB.</strong> Formulir biodata lengkap dan kartu bukti pendaftaran akan otomatis terbuka setelah bukti transfer diverifikasi.</div>';
@@ -1065,10 +1367,71 @@
     document.getElementById('p-wa-confirm').href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(waText);
   }
 
-  window.addEventListener('kindergarten_db_updated', function () {
-    initBankUI();
-    updateFeeSummary();
+  var lastPayCfgSnapshot = '';
+
+  function syncLivePPDBState() {
+    if (KindergartenDB.reload) KindergartenDB.reload();
+    lastRawDbSnapshot = localStorage.getItem('kindergartenDB_v1') || '';
+
+    var latestPayCfg = KindergartenDB.getPaymentSettings();
+    var latestPaySnap = JSON.stringify(latestPayCfg || {});
+    if (latestPaySnap !== lastPayCfgSnapshot) {
+      lastPayCfgSnapshot = latestPaySnap;
+      initBankUI();
+      updateFeeSummary();
+    }
+
+    if (lastCreatedId && !document.getElementById('reg-success-wrap').classList.contains('hidden')) {
+      var regItem = KindergartenDB.getPPDBById(lastCreatedId);
+      var regStatusEl = document.getElementById('out-reg-status');
+      var regAlertEl = document.getElementById('out-reg-live-alert');
+      if (regItem && regStatusEl) {
+        if (regItem.status !== 'Menunggu Verifikasi') {
+          regStatusEl.textContent = (regItem.status === 'Ditolak' ? '✕ ' : '✓ ') + regItem.status;
+          regStatusEl.className = 'st-pill ' + (regItem.status === 'Ditolak' ? 'st-no' : 'st-ok');
+          document.getElementById('st-2').classList.add('done');
+          if (regAlertEl) {
+            regAlertEl.classList.remove('hidden');
+            regAlertEl.innerHTML = regItem.status === 'Ditolak'
+              ? '<div class="msg-box msg-err"><strong>Verifikasi Ditolak Admin.</strong> Klik tombol <em>Cek Status &amp; Lanjutkan</em> di bawah untuk mengunggah ulang bukti transfer.</div>'
+              : '<div class="msg-box msg-ok"><strong>Status Diperbarui Admin (' + regItem.status + ')!</strong> Klik tombol <em>Cek Status &amp; Lanjutkan</em> di bawah untuk melanjutkan.</div>';
+          }
+        } else {
+          regStatusEl.textContent = 'Menunggu Verifikasi';
+          regStatusEl.className = 'st-pill st-wait';
+        }
+      }
+    }
+
+    var portalVisible = !document.getElementById('view-portal').classList.contains('hidden');
+    var activeId = document.getElementById('active-ppdb-id').value;
+
+    if (portalVisible && activeId) {
+      var currentItem = KindergartenDB.getPPDBById(activeId);
+      var currentSnap = currentItem ? JSON.stringify(currentItem) : '';
+      if (currentItem && currentSnap !== lastKnownItemSnapshot) {
+        handleSearchPortal(null, true);
+      }
+    }
+  }
+
+  window.addEventListener('kindergarten_db_updated', syncLivePPDBState);
+  window.addEventListener('storage', function (e) {
+    if (!e.key || e.key === 'kindergartenDB_v1') syncLivePPDBState();
   });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) syncLivePPDBState();
+  });
+  window.addEventListener('focus', syncLivePPDBState);
+
+  lastRawDbSnapshot = localStorage.getItem('kindergartenDB_v1') || '';
+  setInterval(function () {
+    var currentRaw = localStorage.getItem('kindergartenDB_v1') || '';
+    if (currentRaw !== lastRawDbSnapshot) {
+      lastRawDbSnapshot = currentRaw;
+      syncLivePPDBState();
+    }
+  }, 1000);
 
   (function () {
     var burger = document.getElementById('burger');
@@ -1083,6 +1446,45 @@
 
   initBankUI();
   updateFeeSummary();
+  lastPayCfgSnapshot = JSON.stringify(PAY_CFG || {});
+  try {
+    var savedSessionId = sessionStorage.getItem('ba_last_ppdb_id');
+    if (savedSessionId && KindergartenDB.getPPDBById(savedSessionId)) {
+      lastCreatedId = savedSessionId;
+      var qInit = document.getElementById('portal-query');
+      if (qInit && !qInit.value) qInit.value = savedSessionId;
+    }
+  } catch (err) {}
+  if (location.protocol === 'file:') {
+    document.addEventListener('DOMContentLoaded', function () {
+      var wrap = document.querySelector('.ppdb-wrap');
+      if (wrap && !document.getElementById('file-protocol-warn')) {
+        var warn = document.createElement('div');
+        warn.id = 'file-protocol-warn';
+        warn.style.cssText = 'background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;padding:12px 16px;border-radius:14px;margin-bottom:16px;font-size:.82rem;line-height:1.5;';
+        warn.innerHTML = '<strong>Perhatian Mode File Lokal (file:///):</strong> Browser memisahkan penyimpanan antar file HTML jika dibuka langsung tanpa server lokal. Jalankan lewat <strong>VS Code Live Server / http://localhost</strong> agar data pendaftaran otomatis muncul di <code>admin.html</code>.';
+        wrap.insertBefore(warn, wrap.firstChild);
+      }
+    });
+  }
+
+  function pushStateToOpener() {
+    if (window.opener && !window.opener.closed) {
+      try {
+        window.opener.postMessage({
+          type: 'KINDERGARTEN_DB_SYNC',
+          raw: localStorage.getItem('kindergartenDB_v1') || ''
+        }, '*');
+      } catch (err) {}
+    }
+  }
+
+  window.addEventListener('kindergarten_db_updated', pushStateToOpener);
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'KINDERGARTEN_DB_SYNC' && e.data.raw && window.KindergartenDB && KindergartenDB.mergeRawState) {
+      KindergartenDB.mergeRawState(e.data.raw);
+    }
+  });
 </script>
 </body>
 </html>

@@ -6,6 +6,7 @@
   <script>document.documentElement.style.visibility="hidden"</script>
   <script src="admin-access.js"></script>
   <title>Admin Dashboard — Bustanul Athfal 'Aisyiyah Pacitan</title>
+  <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="icon" type="image/png" href="images/logo.png">
 
   <!-- Tailwind CSS CDN -->
@@ -14,12 +15,8 @@
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- Google Fonts: Fredoka & Plus Jakarta Sans (Desain Asli Tim) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <script>
+  <!-- Local Fonts (assets/fonts): Fredoka & Plus Jakarta Sans (Desain Asli Tim) -->
+<script>
     tailwind.config = {
       theme: {
         extend: {
@@ -159,13 +156,7 @@
           </div>
         </a>
 
-        <a href="#inbox" data-tab="inbox" class="nav-tab-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
-          <div class="flex items-center gap-3">
-            <i class="fa-solid fa-inbox text-sm w-5 text-center"></i>
-            <span>Pesan Masuk (Inbox)</span>
-          </div>
-          <span class="inbox-unread-count hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-600 text-white">0</span>
-        </a>
+
       </nav>
     </div>
 
@@ -206,7 +197,7 @@
       </div>
 
       <div class="flex items-center gap-3">
-        <a href="ppdb_form.html" target="_blank" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+        <a href="ppdb_form.html" target="_blank" rel="opener" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
           <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i>
           <span>Portal PPDB</span>
         </a>
@@ -249,7 +240,7 @@
         </div>
 
         <!-- 4 Stats Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
             <div class="flex items-center justify-between mb-3">
               <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
@@ -298,21 +289,7 @@
             </a>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg">
-                <i class="fa-solid fa-inbox"></i>
-              </div>
-              <span id="overview-unread-inbox" class="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700">
-                0 Baru
-              </span>
-            </div>
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pesan Masuk</p>
-            <h3 id="overview-total-inbox" class="font-heading text-3xl font-bold text-slate-800 mt-1">0</h3>
-            <a href="#inbox" onclick="switchTab('inbox')" class="text-xs font-bold text-purple-600 hover:underline mt-2 inline-block">
-              Buka Inbox →
-            </a>
-          </div>
+
         </div>
 
         <!-- Overview Bottom Grid -->
@@ -393,7 +370,7 @@
                   </div>
                   <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Tahun Berdiri</label>
-                    <input type="text" id="profile-foundedYear" placeholder="1973" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white font-mono text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none transition">
+                    <input type="text" id="profile-foundedYear" placeholder="1953" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white font-mono text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none transition">
                   </div>
                 </div>
 
@@ -760,7 +737,15 @@
             <span id="ppdb-filtered-count" class="text-xs font-bold text-slate-400">0 Calon Siswa</span>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0 no-print">
+          <div class="flex flex-wrap items-center gap-2 shrink-0 no-print">
+            <span id="admin-ppdb-sync-badge" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="admin-ppdb-sync-text">Live Sync Aktif</span>
+            </span>
+            <button type="button" onclick="syncAdminLiveState(true)" class="px-3 py-2 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold text-xs transition flex items-center gap-1.5" title="Muat ulang data pendaftar terbaru">
+              <i class="fa-solid fa-rotate"></i>
+              <span>Refresh</span>
+            </button>
             <button onclick="printPPDBData()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
               <i class="fa-solid fa-print"></i>
               <span>Cetak</span>
@@ -796,29 +781,57 @@
       <section id="tab-payment-settings" class="admin-tab-content hidden space-y-6">
         <form onsubmit="handleSavePaymentSettings(event)" class="space-y-6">
           
-          <!-- Rekening Resmi Sekolah -->
-          <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-              <h3 class="font-heading font-bold text-lg text-slate-800">Rekening Resmi &amp; Kontak Admin PPDB</h3>
-              <p class="text-xs text-slate-400">Informasi ini langsung ditampilkan pada halaman pendaftaran <code class="bg-slate-100 px-1.5 py-0.5 rounded">ppdb_form.html</code>.</p>
+          <!-- Rekening Resmi Sekolah (2 Opsi Bank + Auto-Default Jika Kosong) -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-5">
+            <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-heading font-bold text-lg text-slate-800">2 Opsi Rekening Resmi &amp; Kontak Admin PPDB</h3>
+                <p class="text-xs text-slate-400">Jika kolom dikosongkan, sistem otomatis mengisinya kembali dengan data rekening default.</p>
+              </div>
+              <button type="button" onclick="resetPaymentAccountDefaults()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition self-start sm:self-auto">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Default Rekening
+              </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bank *</label>
-                <input type="text" id="pay-bankName" required placeholder="BANK SYARIAH INDONESIA (BSI)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-bold">OPSI REKENING 1 (BSI)</span>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bank 1</label>
+                  <input type="text" id="pay-bankName" value="BANK SYARIAH INDONESIA (BSI)" data-default="BANK SYARIAH INDONESIA (BSI)" placeholder="BANK SYARIAH INDONESIA (BSI)" class="pay-auto-default w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Rekening 1</label>
+                    <input type="text" id="pay-accountNumber" value="7297224586" data-default="7297224586" placeholder="7297224586" class="pay-auto-default w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white font-mono font-bold text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Atas Nama 1</label>
+                    <input type="text" id="pay-accountHolder" value="Putri Mardika Mardayanti" data-default="Putri Mardika Mardayanti" placeholder="Putri Mardika Mardayanti" class="pay-auto-default w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                  </div>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Rekening *</label>
-                <input type="text" id="pay-accountNumber" required placeholder="7234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono font-bold text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold">OPSI REKENING 2 (BRI)</span>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bank 2</label>
+                  <input type="text" id="pay-bankName2" value="BANK RAKYAT INDONESIA (BRI)" data-default="BANK RAKYAT INDONESIA (BRI)" placeholder="BANK RAKYAT INDONESIA (BRI)" class="pay-auto-default w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Rekening 2</label>
+                    <input type="text" id="pay-accountNumber2" value="006701006532536" data-default="006701006532536" placeholder="006701006532536" class="pay-auto-default w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white font-mono font-bold text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Atas Nama 2</label>
+                    <input type="text" id="pay-accountHolder2" value="Putri Mardika Mardayanti" data-default="Putri Mardika Mardayanti" placeholder="Putri Mardika Mardayanti" class="pay-auto-default w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                  </div>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Atas Nama Rekening *</label>
-                <input type="text" id="pay-accountHolder" required placeholder="Bustanul Athfal 'Aisyiyah Pacitan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp Panitia (628...) *</label>
-                <input type="text" id="pay-waAdmin" required placeholder="6285648409001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
-              </div>
+            </div>
+            <div class="max-w-xs">
+              <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp Panitia (628...)</label>
+              <input type="text" id="pay-waAdmin" value="6285648409001" data-default="6285648409001" placeholder="6285648409001" class="pay-auto-default w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
             </div>
           </div>
 
@@ -842,14 +855,7 @@
         </form>
       </section>
 
-      <!-- ==================== TAB 8: INBOX ==================== -->
-      <section id="tab-inbox" class="admin-tab-content hidden space-y-5">
-        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-          <h3 class="font-heading font-bold text-lg text-slate-800">Pesan Masuk (Inbox)</h3>
-          <p class="text-xs text-slate-400">Daftar pertanyaan dan pesan dari wali murid</p>
-        </div>
-        <div id="inbox-messages-list" class="space-y-4"></div>
-      </section>
+
 
     </main>
   </div>
