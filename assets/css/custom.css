@@ -1,6 +1,4 @@
 /* Custom Kindergarten Friendly Styles */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap');
-
 :root {
   --font-body: 'Plus Jakarta Sans', sans-serif;
   --font-heading: 'Fredoka', 'Plus Jakarta Sans', cursive, sans-serif;
