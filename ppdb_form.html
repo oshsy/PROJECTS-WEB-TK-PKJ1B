@@ -1486,5 +1486,250 @@
     }
   });
 </script>
+<script>
+(function () {
+  var GAS_PPDB_URL = 'https://script.google.com/macros/s/AKfycbxPGwUNX0DYEB6pENGRlfnozt4x0N7SmAday9Uslam_MvEz5ZXxWhRnYc4qQrV94iWe/exec';
+  var activeServerItem = null;
+  var serverOfflineNotice = false;
+
+  function gasPost(payload) {
+    return fetch(GAS_PPDB_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); });
+  }
+
+  function upsertLocalRecord(rec) {
+    if (!rec || !rec.id) return;
+    try {
+      var key = 'kindergartenDB_v1';
+      var db = JSON.parse(localStorage.getItem(key) || '{}');
+      if (!Array.isArray(db.ppdb)) db.ppdb = [];
+      var idx = db.ppdb.findIndex(function (x) { return x.id === rec.id; });
+      if (idx === -1) db.ppdb.unshift(rec);
+      else db.ppdb[idx] = Object.assign({}, db.ppdb[idx], rec);
+      localStorage.setItem(key, JSON.stringify(db));
+      if (window.KindergartenDB && KindergartenDB.reload) KindergartenDB.reload();
+    } catch (e) {}
+  }
+
+  function showServerOfflineBanner(msg) {
+    serverOfflineNotice = true;
+    var wrap = document.querySelector('.ppdb-wrap');
+    if (!wrap) return;
+    var el = document.getElementById('ba-server-off-banner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ba-server-off-banner';
+      el.style.cssText = 'background:#fee2e2;border:1.5px solid #ef4444;color:#991b1b;padding:12px 16px;border-radius:14px;margin-bottom:16px;font-size:.84rem;font-weight:700;';
+      wrap.insertBefore(el, wrap.firstChild);
+    }
+    el.textContent = msg || 'Server PPDB online sedang dinonaktifkan sementara (OFF) oleh Panitia.';
+  }
+
+  var _origRenderPortal = window.handleSearchPortal;
+
+  window.handleSubmitAwal = function (e) {
+    e.preventDefault();
+    var prog = document.getElementById('in-programClass').value;
+    var cfg = getProgramConfig(prog);
+    var paidNum = parseRp(document.getElementById('in-dpAmount').value);
+
+    if (selectedScheme === 'DP' && paidNum < cfg.minDp) {
+      alert('Nominal DP minimal untuk ' + prog + ' adalah ' + formatRp(cfg.minDp) + '.');
+      document.getElementById('in-dpAmount').focus();
+      return;
+    }
+    if (!uploadedBase64) {
+      alert('Silakan unggah foto bukti transfer terlebih dahulu.');
+      return;
+    }
+
+    var btn = e.target.querySelector('button[type="submit"]');
+    var oldBtnTxt = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Mengirim ke Server PPDB...'; }
+
+    var targetBankLabel = selectedBankOpt === 2
+      ? (PAY_CFG.bankName2 || 'BRI') + ' (' + (PAY_CFG.accountNumber2 || '006701006532536') + ')'
+      : (PAY_CFG.bankName || 'BSI') + ' (' + (PAY_CFG.accountNumber || '7297224586') + ')';
+    var senderTxt = document.getElementById('in-sender').value.trim() + ' → ' + targetBankLabel;
+    var regId = 'PPDB-' + new Date().getFullYear() + '-' + String(Date.now()).slice(-5);
+
+    var record = {
+      id: regId,
+      registerDate: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+      status: 'Menunggu Verifikasi',
+      notes: '',
+      childName: document.getElementById('in-childName').value.trim(),
+      programClass: prog,
+      parentName: document.getElementById('in-parentName').value.trim(),
+      parentPhone: document.getElementById('in-parentPhone').value.trim(),
+      targetBank: targetBankLabel,
+      paymentScheme: selectedScheme,
+      dpAmount: formatRp(paidNum),
+      dpNumeric: paidNum,
+      totalFeeNumeric: cfg.total,
+      dpSender: senderTxt,
+      dpProof: uploadedBase64,
+      pelunasanAmount: '',
+      pelunasanSender: '',
+      pelunasanProof: '',
+      nickname: '',
+      gender: '-',
+      birthPlace: '',
+      birthDate: '',
+      childNik: '',
+      parentJob: '',
+      address: '',
+      formCompleted: false
+    };
+
+    gasPost({ action: 'submit_ppdb', record: record })
+      .then(function (res) {
+        if (!res || !res.ok) {
+          if (res && res.offline) showServerOfflineBanner(res.error);
+          alert((res && res.error) ? res.error : 'Gagal mengirim pendaftaran ke server.');
+          return;
+        }
+        upsertLocalRecord(record);
+        activeServerItem = record;
+        lastCreatedId = record.id;
+        try { sessionStorage.setItem('ba_last_ppdb_id', record.id); } catch (err) {}
+        uploadedBase64 = '';
+        document.getElementById('out-reg-id').textContent = record.id;
+        document.getElementById('out-reg-amount').textContent = record.dpAmount + (selectedScheme === 'LUNAS' ? ' (Lunas)' : ' (DP)');
+        document.getElementById('reg-form-wrap').classList.add('hidden');
+        document.getElementById('reg-success-wrap').classList.remove('hidden');
+        document.getElementById('st-1').classList.add('done');
+        document.getElementById('st-2').classList.add('active');
+      })
+      .catch(function () {
+        alert('Gagal terhubung ke server Google Apps Script. Periksa koneksi internet Anda.');
+      })
+      .finally(function () {
+        if (btn) { btn.disabled = false; btn.textContent = oldBtnTxt; }
+      });
+  };
+
+  window.handleSearchPortal = function (e, silent) {
+    if (e) e.preventDefault();
+    var qInput = document.getElementById('portal-query');
+    var activeIdVal = (document.getElementById('active-ppdb-id').value || '').trim();
+    var q = (qInput ? qInput.value : '').trim() || activeIdVal;
+    if (!q) return;
+
+    var syncLbl = document.getElementById('portal-sync-text');
+    if (syncLbl && !silent) syncLbl.textContent = 'Menghubungkan ke server Apps Script...';
+
+    gasPost({ action: 'check_ppdb', query: q })
+      .then(function (res) {
+        if (res && res.offline) {
+          showServerOfflineBanner(res.error);
+          if (syncLbl) syncLbl.textContent = 'Server PPDB sedang OFF';
+          return;
+        }
+        if (res && res.ok && Array.isArray(res.matches) && res.matches.length > 0) {
+          var found = res.matches[0];
+          activeServerItem = found;
+          upsertLocalRecord(found);
+          if (qInput && !qInput.value.trim()) qInput.value = found.id;
+        }
+        _origRenderPortal(null, silent);
+      })
+      .catch(function () {
+        _origRenderPortal(null, silent);
+      });
+  };
+
+  function sendOwnPatch(patch, successMsg) {
+    var id = document.getElementById('active-ppdb-id').value;
+    var localRec = (window.KindergartenDB && KindergartenDB.getPPDBById) ? KindergartenDB.getPPDBById(id) : null;
+    var phone = (activeServerItem && activeServerItem.parentPhone) || (localRec && localRec.parentPhone) || '';
+    if (!id || !phone) {
+      alert('Silakan cari ulang data pendaftaran Anda terlebih dahulu.');
+      return;
+    }
+
+    gasPost({ action: 'update_own_ppdb', id: id, phone: phone, patch: patch })
+      .then(function (res) {
+        if (!res || !res.ok) {
+          if (res && res.offline) showServerOfflineBanner(res.error);
+          alert((res && res.error) ? res.error : 'Gagal menyimpan perubahan ke server.');
+          return;
+        }
+        if (window.KindergartenDB && KindergartenDB.updatePPDB) {
+          KindergartenDB.updatePPDB(id, patch);
+        }
+        uploadedBase64 = '';
+        alert(successMsg);
+        window.handleSearchPortal(null, false);
+      })
+      .catch(function () {
+        alert('Gagal terhubung ke server Google Apps Script.');
+      });
+  }
+
+  window.submitReupload = function () {
+    if (!uploadedBase64) {
+      alert('Pilih foto bukti transfer baru terlebih dahulu.');
+      return;
+    }
+    sendOwnPatch({
+      dpProof: uploadedBase64,
+      status: 'Menunggu Verifikasi'
+    }, 'Bukti transfer ulang berhasil dikirim ke server!');
+  };
+
+  window.submitBiodata = function (e) {
+    e.preventDefault();
+    sendOwnPatch({
+      nickname: document.getElementById('bio-nickname').value.trim(),
+      gender: document.getElementById('bio-gender').value,
+      birthPlace: document.getElementById('bio-birthPlace').value.trim(),
+      birthDate: document.getElementById('bio-birthDate').value,
+      childNik: document.getElementById('bio-nik').value.trim(),
+      parentJob: document.getElementById('bio-job').value.trim(),
+      address: document.getElementById('bio-address').value.trim(),
+      formCompleted: true
+    }, 'Biodata calon siswa berhasil disimpan ke server!');
+  };
+
+  window.submitPelunasan = function (e) {
+    e.preventDefault();
+    if (!uploadedBase64) {
+      alert('Pilih foto bukti transfer pelunasan terlebih dahulu.');
+      return;
+    }
+    sendOwnPatch({
+      pelunasanAmount: document.getElementById('pel-amount').value.trim(),
+      pelunasanSender: document.getElementById('pel-sender').value.trim(),
+      pelunasanProof: uploadedBase64,
+      status: 'Menunggu Verifikasi Pelunasan'
+    }, 'Bukti pelunasan berhasil dikirim ke server!');
+  };
+
+  // Sinkronisasi ringan setiap 25 detik HANYA jika tab aktif & sedang menunggu/cek status
+  setInterval(function () {
+    if (document.hidden || serverOfflineNotice) return;
+    var waitingSuccess = lastCreatedId && !document.getElementById('reg-success-wrap').classList.contains('hidden');
+    var portalOpen = !document.getElementById('view-portal').classList.contains('hidden') &&
+                     document.getElementById('active-ppdb-id').value;
+
+    if (waitingSuccess) {
+      gasPost({ action: 'check_ppdb', query: lastCreatedId }).then(function (res) {
+        if (res && res.ok && res.matches && res.matches[0]) {
+          activeServerItem = res.matches[0];
+          upsertLocalRecord(res.matches[0]);
+          if (typeof syncLivePPDBState === 'function') syncLivePPDBState();
+        }
+      }).catch(function () {});
+    } else if (portalOpen) {
+      window.handleSearchPortal(null, true);
+    }
+  }, 25000);
+})();
+</script>
 </body>
 </html>
