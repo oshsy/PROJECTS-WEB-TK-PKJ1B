@@ -296,6 +296,7 @@
   } catch (e) {}
 })();
 
+
 // === GAS_CLOUD_START ===
 (function () {
   if (window.__BA_GAS_SYNC__) return;
@@ -303,6 +304,7 @@
 
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbxPGwUNX0DYEB6pENGRlfnozt4x0N7SmAday9Uslam_MvEz5ZXxWhRnYc4qQrV94iWe/exec';
   var DB_KEY = 'kindergartenDB_v1';
+  var TOKEN_KEY = 'ba_admin_session_token';
   var PUBLIC_KEYS = ['profile', 'articles', 'gallery', 'teachers', 'paymentSettings'];
   var isApplyingRemote = false;
   var lastSnapshot = '';
@@ -311,31 +313,23 @@
     return location.pathname.toLowerCase().indexOf('admin') !== -1;
   }
 
+  function getAdminToken() {
+    return sessionStorage.getItem(TOKEN_KEY) || '';
+  }
+
   function readLocal() {
     try { return JSON.parse(localStorage.getItem(DB_KEY) || 'null'); }
     catch (e) { return null; }
   }
 
-  // Pastikan data default sekolah (profil 1953, rekening, guru, galeri) selalu ada sebelum sync
   function ensureSeededLocal() {
     var cur = readLocal();
     if (!cur || !cur.profile || !cur.profile.name) {
       localStorage.removeItem(DB_KEY);
-      if (window.KindergartenDB && KindergartenDB.reload) {
-        KindergartenDB.reload();
-      }
+      if (window.KindergartenDB && KindergartenDB.reload) KindergartenDB.reload();
       cur = readLocal();
     }
     return cur || { ppdb: [] };
-  }
-
-  function getAdminPass() {
-    var p = sessionStorage.getItem('ba_cloud_admin_pass') || '';
-    if (!p && isAdminPage()) {
-      p = prompt('Masukkan Password Server Admin (Kode.gs) untuk sinkronisasi PPDB:') || '';
-      if (p) sessionStorage.setItem('ba_cloud_admin_pass', p);
-    }
-    return p;
   }
 
   function writeLocalSilent(obj) {
@@ -362,12 +356,8 @@
 
   function mergePpdbLists(localList, remoteList) {
     var map = {};
-    (Array.isArray(localList) ? localList : []).forEach(function (x) {
-      if (x && x.id) map[x.id] = x;
-    });
-    (Array.isArray(remoteList) ? remoteList : []).forEach(function (x) {
-      if (x && x.id) map[x.id] = x;
-    });
+    (Array.isArray(localList) ? localList : []).forEach(function (x) { if (x && x.id) map[x.id] = x; });
+    (Array.isArray(remoteList) ? remoteList : []).forEach(function (x) { if (x && x.id) map[x.id] = x; });
     return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
       return String(b.registerDate || '').localeCompare(String(a.registerDate || '')) ||
              String(b.id || '').localeCompare(String(a.id || ''));
@@ -378,33 +368,22 @@
     var local = ensureSeededLocal();
 
     if (isAdminPage()) {
-      var pass = getAdminPass();
-      if (!pass) return Promise.resolve();
-      return postGas({ action: 'admin_pull', adminPass: pass }).then(function (res) {
-        if (!res || !res.ok) {
-          if (res && res.error === 'Unauthorized') {
-            sessionStorage.removeItem('ba_cloud_admin_pass');
-            alert('Password Server Admin salah. Muat ulang halaman untuk mencoba lagi.');
-          }
-          return;
-        }
+      var token = getAdminToken();
+      if (!token) return Promise.resolve();
+      return postGas({ action: 'admin_pull', token: token }).then(function (res) {
+        if (!res || !res.ok) return;
         var remote = res.data || {};
         var merged = Object.assign({}, local);
-
         PUBLIC_KEYS.forEach(function (k) {
-          if (remote[k] !== undefined && remote[k] !== null) {
-            merged[k] = remote[k];
-          }
+          if (remote[k] !== undefined && remote[k] !== null) merged[k] = remote[k];
         });
         merged.ppdb = mergePpdbLists(local.ppdb, remote.ppdb);
 
         if (JSON.stringify(merged) !== JSON.stringify(local)) {
           writeLocalSilent(merged);
         }
-
-        // Jika file di Google Drive belum berisi profil sekolah, langsung isi dari data lokal
         if (!remote.profile || !remote.profile.name) {
-          postGas({ action: 'admin_push', adminPass: pass, data: merged }).catch(function () {});
+          postGas({ action: 'admin_push', token: token, data: merged }).catch(function () {});
         }
       }).catch(function () {});
     } else {
@@ -437,9 +416,9 @@
     lastSnapshot = curStr;
 
     if (isAdminPage()) {
-      var pass = getAdminPass();
-      if (pass) {
-        postGas({ action: 'admin_push', adminPass: pass, data: cur }).catch(function () {});
+      var token = getAdminToken();
+      if (token) {
+        postGas({ action: 'admin_push', token: token, data: cur }).catch(function () {});
       }
       return;
     }
@@ -475,6 +454,7 @@
   };
 
   window.addEventListener('kindergarten_db_updated', pushLocalChanges);
+  window.addEventListener('ba_admin_authenticated', pullCloud);
 
   ensureSeededLocal();
   lastSnapshot = localStorage.getItem(DB_KEY) || '';
