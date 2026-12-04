@@ -1,22 +1,8 @@
 /**
  * Kindergarten Admin Dashboard - Core Application Logic
- * Menangani semua modul: Overview, Profil, Berita, Galeri, Guru, PPDB, Pengaturan Biaya, & Inbox
- *
- * ============================================================================
- * INFO FROM FRONT END 3 - PETA KONEKSI KE GOOGLE APPS SCRIPT (BACKEND)
- * ----------------------------------------------------------------------------
- * File ini terhubung ke Apps Script melalui jembatan helper di assets/js/db.js:
- * 1. Profil, Galeri, Guru, & Verifikasi PPDB -> otomatis dikirim via
- *    action: 'admin_push' (Kode.gs -> admin_cust_biaya.gs).
- * 2. Pengaturan Rekening & Biaya PPDB -> dikirim modular via
- *    action: 'update_payment_settings' (Kode.gs -> admin_cust_biaya.gs).
- * 3. Tambah/Edit/Hapus Pengumuman -> dikirim modular via
- *    action: 'save_article' & 'delete_article' (Kode.gs -> admin_pengumuman.gs).
- * 4. Saklar Server ON/OFF -> dikirim via
- *    action: 'toggle_server_status' (Kode.gs -> login_admin.gs).
- * 5. Jika deployment Apps Script dihapus/offline, seluruh aksi otomatis
- *    berjalan mulus memakai localStorage (window.__BA_LOCAL_FALLBACK__).
- * ============================================================================
+ * Menangani semua modul: Overview, Profil, Berita, Galeri, Guru, PPDB, & Pengaturan Biaya.
+ * Seluruh operasi CRUD disimpan melalui KindergartenDB (assets/js/db.js) dan memicu
+ * event 'kindergarten_db_updated' agar dapat disinkronkan ke API MySQL oleh Back End.
  */
 
 const AdminState = {
@@ -724,30 +710,10 @@ function handleSaveArticle(e) {
     content: getInputValue('article-content')
   };
 
-  // INFO FROM FRONT END 3: Simpan ke localStorage lalu kirim satuan ke admin_pengumuman.gs
-  // Flag __BA_SKIP_ADMIN_PUSH__ mencegah db.js mengirim ulang seluruh database via admin_push.
-  window.__BA_SKIP_ADMIN_PUSH__ = true;
-  const savedArt = KindergartenDB.saveArticle(articleData);
+  KindergartenDB.saveArticle(articleData);
   closeArticleModal();
   renderArticlesTab();
-
-  if (typeof window.saveArticleToCloud === 'function') {
-    window.saveArticleToCloud(savedArt)
-      .then((res) => {
-        if (res && res.localFallback) {
-          showToast(id ? 'Berita diperbarui di mode lokal (server cloud tidak aktif).' : 'Pengumuman disimpan di mode lokal (server cloud tidak aktif).', 'success');
-        } else if (res && res.ok) {
-          showToast(id ? 'Berita berhasil diperbarui ke server!' : 'Pengumuman baru dipublikasikan ke server!', 'success');
-        } else {
-          showToast((res && res.error) ? res.error : 'Tersimpan lokal, gagal kirim ke server.', 'warning');
-        }
-      })
-      .catch(() => {
-        showToast('Tersimpan lokal, gagal terhubung ke server.', 'warning');
-      });
-  } else {
-    showToast(id ? 'Berita berhasil diperbarui!' : 'Berita baru berhasil ditambahkan!', 'success');
-  }
+  showToast(id ? 'Berita berhasil diperbarui!' : 'Berita baru berhasil ditambahkan!', 'success');
 }
 
 function editArticle(id) {
@@ -756,28 +722,9 @@ function editArticle(id) {
 
 function confirmDeleteArticle(id, title) {
   if (confirm(`Apakah Anda yakin ingin menghapus berita:\n"${title}"?`)) {
-    // INFO FROM FRONT END 3: Hapus di localStorage lalu kirim action: 'delete_article' ke admin_pengumuman.gs
-    window.__BA_SKIP_ADMIN_PUSH__ = true;
     KindergartenDB.deleteArticle(id);
     renderArticlesTab();
-
-    if (typeof window.deleteArticleFromCloud === 'function') {
-      window.deleteArticleFromCloud(id)
-        .then((res) => {
-          if (res && res.localFallback) {
-            showToast('Berita dihapus di mode lokal (server cloud tidak aktif).', 'info');
-          } else if (res && res.ok) {
-            showToast('Berita berhasil dihapus dari server.', 'info');
-          } else {
-            showToast((res && res.error) ? res.error : 'Terhapus lokal, gagal sinkron hapus ke server.', 'warning');
-          }
-        })
-        .catch(() => {
-          showToast('Terhapus lokal, gagal terhubung ke server.', 'warning');
-        });
-    } else {
-      showToast('Berita berhasil dihapus.', 'info');
-    }
+    showToast('Berita berhasil dihapus.', 'info');
   }
 }
 // ------------------------------------------------------------------------------
@@ -1497,106 +1444,18 @@ function handleSavePaymentSettings(e) {
     programs
   };
 
-  // INFO FROM FRONT END 3: Simpan rekening & rincian tarif ke localStorage lalu kirim ke
-  // Kode.gs -> admin_cust_biaya.gs (action: 'update_payment_settings') tanpa memicu admin_push penuh.
-  window.__BA_SKIP_ADMIN_PUSH__ = true;
   KindergartenDB.updatePaymentSettings(payloadPs);
-
-  if (typeof window.savePaymentSettingsToCloud === 'function') {
-    window.savePaymentSettingsToCloud(payloadPs)
-      .then((res) => {
-        if (res && res.localFallback) {
-          showToast('Pengaturan rekening & biaya tersimpan di mode lokal (server cloud tidak aktif).', 'success');
-        } else if (res && res.ok) {
-          showToast('Pengaturan rekening & biaya PPDB tersimpan ke server!', 'success');
-        } else {
-          showToast((res && res.error) ? res.error : 'Tersimpan lokal, gagal sinkron ke server.', 'warning');
-        }
-      })
-      .catch(() => {
-        showToast('Tersimpan lokal, koneksi server sedang bermasalah.', 'warning');
-      });
-  } else {
-    showToast('Pengaturan rekening & rincian biaya PPDB berhasil disimpan!', 'success');
-  }
+  showToast('Pengaturan rekening & rincian biaya PPDB berhasil disimpan!', 'success');
 }
 
-// INFO FROM FRONT END 3: Kontrol Saklar Server PPDB Online (Kode.gs -> login_admin.gs)
-// Jika Apps Script dihapus/offline (localFallback), tombol otomatis menampilkan status Mode Lokal.
-let currentServerEnabledState = true;
-
-function updateServerStatusButtonUI(enabled, isLocalFallback = false) {
-  currentServerEnabledState = !!enabled;
-  const btn = document.getElementById('server-status-toggle-btn');
-  const dot = document.getElementById('server-status-dot');
-  const lbl = document.getElementById('server-status-label');
-  if (!btn || !dot || !lbl) return;
-
-  if (isLocalFallback || window.__BA_LOCAL_FALLBACK__) {
-    btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition';
-    dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-    lbl.textContent = 'Mode Lokal';
-    btn.title = 'Server Apps Script tidak aktif/terhapus. Semua data berjalan otomatis via localStorage.';
-    return;
-  }
-
-  if (currentServerEnabledState) {
-    btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition';
-    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-    lbl.textContent = 'Server: ON';
-    btn.title = 'Klik untuk menonaktifkan sementara layanan PPDB online';
-  } else {
-    btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition';
-    dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-    lbl.textContent = 'Server: OFF';
-    btn.title = 'Server PPDB sedang OFF. Klik untuk mengaktifkan kembali.';
-  }
-}
-
+// Status koneksi database (siap dihubungkan ke endpoint MySQL oleh Back End)
 function handleToggleServerStatus() {
-  if (window.__BA_LOCAL_FALLBACK__) {
-    showToast('Server Apps Script tidak aktif/terhapus. Aplikasi berjalan otomatis di Mode Lokal (localStorage).', 'info');
-    return;
+  if (window.BA_BACKEND_API_URL) {
+    showToast('Terhubung ke API MySQL: ' + window.BA_BACKEND_API_URL, 'info');
+  } else {
+    showToast('Mode Lokal aktif (localStorage). API MySQL belum diisi di assets/js/db.js.', 'info');
   }
-
-  const nextState = !currentServerEnabledState;
-  const msg = nextState
-    ? 'Aktifkan kembali server PPDB online?'
-    : 'Nonaktifkan sementara (OFF) server PPDB online? Wali murid tidak akan bisa mengirim pendaftaran baru sampai diaktifkan lagi.';
-  if (!confirm(msg)) return;
-
-  if (typeof window.toggleServerStatusOnCloud !== 'function') {
-    showToast('Helper koneksi server belum siap.', 'error');
-    return;
-  }
-
-  // INFO FROM FRONT END 3: Kirim action 'toggle_server_status' ke Kode.gs -> login_admin.gs
-  window.toggleServerStatusOnCloud(nextState)
-    .then((res) => {
-      if (res && res.localFallback) {
-        updateServerStatusButtonUI(true, true);
-        showToast('Server cloud tidak terjangkau, beralih ke Mode Lokal.', 'info');
-      } else if (res && res.ok) {
-        const finalState = typeof res.serverEnabled === 'boolean' ? res.serverEnabled : nextState;
-        updateServerStatusButtonUI(finalState, false);
-        showToast(finalState ? 'Server PPDB berhasil diaktifkan (ON).' : 'Server PPDB dinonaktifkan (OFF).', finalState ? 'success' : 'warning');
-      } else {
-        showToast((res && res.error) ? res.error : 'Gagal mengubah status server.', 'error');
-      }
-    })
-    .catch(() => {
-      showToast('Gagal terhubung ke server Apps Script.', 'error');
-    });
 }
-
-window.addEventListener('ba_server_status', (e) => {
-  if (e && e.detail) {
-    updateServerStatusButtonUI(
-      typeof e.detail.enabled === 'boolean' ? e.detail.enabled : true,
-      !!e.detail.localFallback
-    );
-  }
-});
 // <!-- END EDIT/ADD FRONT END 3 -->
 
 function getInputValue(id) {
