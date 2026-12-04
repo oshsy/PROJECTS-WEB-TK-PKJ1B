@@ -297,17 +297,43 @@
 })();
 
 
+// ============================================================================
+// INFO FROM FRONT END 3 - KONEKSI BACKEND GOOGLE APPS SCRIPT & AUTO-FALLBACK LOKAL
+// ----------------------------------------------------------------------------
+// 1. Seluruh data utama tetap disimpan di localStorage ('kindergartenDB_v1')
+//    sebagai cache cepat & fallback otomatis.
+// 2. Jika GAS_URL aktif, setiap perubahan otomatis disinkronkan ke Kode.gs.
+// 3. Jika project/deployment Apps Script dihapus (HTTP 404 / balasan HTML /
+//    GAS_URL dikosongkan), sistem otomatis beralih ke MODE LOKAL (localStorage)
+//    tanpa error dan tanpa mengunci dashboard admin maupun form PPDB.
+// ============================================================================
 // === GAS_CLOUD_START ===
 (function () {
   if (window.__BA_GAS_SYNC__) return;
   window.__BA_GAS_SYNC__ = true;
 
+  // INFO FROM FRONT END 3: URL Web App Deployment Google Apps Script (1 link untuk semua file .gs)
+  // Kosongkan string ini ('') jika ingin memaksa mode localStorage murni tanpa server.
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbxPGwUNX0DYEB6pENGRlfnozt4x0N7SmAday9Uslam_MvEz5ZXxWhRnYc4qQrV94iWe/exec';
   var DB_KEY = 'kindergartenDB_v1';
   var TOKEN_KEY = 'ba_admin_session_token';
   var PUBLIC_KEYS = ['profile', 'articles', 'gallery', 'teachers', 'paymentSettings'];
   var isApplyingRemote = false;
   var lastSnapshot = '';
+
+  window.__BA_LOCAL_FALLBACK__ = !GAS_URL || GAS_URL.indexOf('http') !== 0;
+
+  function setLocalFallbackMode(active) {
+    window.__BA_LOCAL_FALLBACK__ = !!active;
+    if (active) {
+      window.__BA_SERVER_ENABLED__ = true; // Jangan kunci form jika server GAS terhapus; biarkan jalan lokal
+      try {
+        window.dispatchEvent(new CustomEvent('ba_server_status', {
+          detail: { enabled: true, localFallback: true }
+        }));
+      } catch (e) {}
+    }
+  }
 
   function isAdminPage() {
     return location.pathname.toLowerCase().indexOf('admin') !== -1;
@@ -345,13 +371,36 @@
     }
   }
 
+  // INFO FROM FRONT END 3: Helper HTTP POST ke doPost(e) di Kode.gs
+  // Menggunakan text/plain agar tidak memicu CORS preflight OPTIONS di Apps Script.
+  // Otomatis fallback ke localStorage jika server GAS dihapus (404 / HTML / network error).
   function postGas(payload) {
+    if (!GAS_URL || GAS_URL.indexOf('http') !== 0) {
+      setLocalFallbackMode(true);
+      return Promise.resolve({ ok: true, localFallback: true });
+    }
     return fetch(GAS_URL, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
-    }).then(function (r) { return r.json(); });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP_' + r.status);
+      return r.text();
+    }).then(function (txt) {
+      var data;
+      try {
+        data = JSON.parse(txt);
+      } catch (parseErr) {
+        // Google mengembalikan halaman HTML error (misal deployment GAS sudah dihapus)
+        throw new Error('INVALID_JSON_FROM_GAS');
+      }
+      setLocalFallbackMode(false);
+      return data;
+    }).catch(function () {
+      setLocalFallbackMode(true);
+      return { ok: true, localFallback: true };
+    });
   }
 
   function mergePpdbLists(localList, remoteList) {
@@ -364,17 +413,28 @@
     });
   }
 
+  // INFO FROM FRONT END 3: Sinkronisasi tarik data dari Apps Script (Kode.gs)
+  // - Halaman Admin : POST { action: 'admin_pull', token } -> admin_cust_biaya.gs (handleAdminPull)
+  // - Halaman Publik: GET GAS_URL?t=... -> Kode.gs (doGet) untuk ambil profil, berita, galeri, guru, & biaya
   function pullCloud() {
     var local = ensureSeededLocal();
+    if (!GAS_URL || GAS_URL.indexOf('http') !== 0) {
+      setLocalFallbackMode(true);
+      return Promise.resolve();
+    }
 
     if (isAdminPage()) {
       var token = getAdminToken();
       if (!token) return Promise.resolve();
       return postGas({ action: 'admin_pull', token: token }).then(function (res) {
-        if (!res || !res.ok) return;
+        if (!res || res.localFallback || !res.ok) return;
         if (typeof res.serverEnabled === 'boolean') {
           window.__BA_SERVER_ENABLED__ = res.serverEnabled;
-          try { window.dispatchEvent(new CustomEvent('ba_server_status', { detail: { enabled: res.serverEnabled } })); } catch (e) {}
+          try {
+            window.dispatchEvent(new CustomEvent('ba_server_status', {
+              detail: { enabled: res.serverEnabled, localFallback: false }
+            }));
+          } catch (e) {}
         }
         var remote = res.data || {};
         var merged = Object.assign({}, local);
@@ -392,12 +452,22 @@
       }).catch(function () {});
     } else {
       return fetch(GAS_URL + '?t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP_' + r.status);
+          return r.text();
+        })
+        .then(function (txt) {
+          var res;
+          try { res = JSON.parse(txt); } catch (e) { throw new Error('INVALID_JSON_FROM_GAS'); }
+          setLocalFallbackMode(false);
           if (!res) return;
           var srvOn = (typeof res.serverEnabled === 'boolean') ? res.serverEnabled : !res.offline;
           window.__BA_SERVER_ENABLED__ = srvOn;
-          try { window.dispatchEvent(new CustomEvent('ba_server_status', { detail: { enabled: srvOn } })); } catch (e) {}
+          try {
+            window.dispatchEvent(new CustomEvent('ba_server_status', {
+              detail: { enabled: srvOn, localFallback: false }
+            }));
+          } catch (e) {}
           if (!res.ok || !res.data) return;
           var merged = Object.assign({}, local);
           var changed = false;
@@ -408,12 +478,18 @@
             }
           });
           if (changed) writeLocalSilent(merged);
-        }).catch(function () {});
+        }).catch(function () {
+          setLocalFallbackMode(true);
+        });
     }
   }
 
+  // INFO FROM FRONT END 3: Sinkronisasi dorong perubahan lokal ke Apps Script (Kode.gs)
+  // - Admin: POST { action: 'admin_push', token, data } -> admin_cust_biaya.gs (handleAdminPush)
+  //   (Dilewati jika __BA_SKIP_ADMIN_PUSH__ aktif karena sudah ditangani endpoint modular)
+  // - Publik/PPDB: POST { action: 'submit_ppdb' / 'update_own_ppdb' } -> ppdb_form.gs
   function pushLocalChanges() {
-    if (isApplyingRemote) return;
+    if (isApplyingRemote || window.__BA_LOCAL_FALLBACK__) return;
     var cur = readLocal();
     if (!cur) return;
     var curStr = JSON.stringify(cur);
@@ -456,15 +532,30 @@
     });
   }
 
+  // INFO FROM FRONT END 3: Pencarian status pendaftaran PPDB wali murid
+  // Endpoint: POST { action: 'check_ppdb', query } -> ppdb_form.gs (handleCheckPpdb)
+  // Fallback lokal: cari langsung dari localStorage jika GAS terhapus.
   window.checkPPDBFromCloud = function (query) {
+    var q = String(query || '').trim().toLowerCase();
+    var localMatches = (ensureSeededLocal().ppdb || []).filter(function (x) {
+      return x && (
+        String(x.id || '').toLowerCase() === q ||
+        String(x.parentPhone || '').replace(/\D/g, '').indexOf(q.replace(/\D/g, '')) !== -1 && q.replace(/\D/g, '').length >= 6
+      );
+    });
+    if (window.__BA_LOCAL_FALLBACK__) {
+      return Promise.resolve(localMatches);
+    }
     return postGas({ action: 'check_ppdb', query: query }).then(function (res) {
+      if (res && res.localFallback) return localMatches;
       if (res && res.ok && Array.isArray(res.matches) && res.matches.length > 0) {
         var local = ensureSeededLocal();
         local.ppdb = mergePpdbLists(local.ppdb, res.matches);
         writeLocalSilent(local);
+        return res.matches;
       }
-      return (res && res.matches) ? res.matches : [];
-    }).catch(function () { return []; });
+      return localMatches;
+    }).catch(function () { return localMatches; });
   };
 
   window.addEventListener('kindergarten_db_updated', pushLocalChanges);
@@ -473,8 +564,13 @@
   ensureSeededLocal();
   lastSnapshot = localStorage.getItem(DB_KEY) || '';
   pullCloud();
+
   window.BA_GAS_URL = GAS_URL;
+
+  // INFO FROM FRONT END 3: Simpan rekening & rincian tarif PPDB (ringan, tanpa admin_push penuh)
+  // Endpoint: POST { action: 'update_payment_settings', token, paymentSettings } -> admin_cust_biaya.gs
   window.savePaymentSettingsToCloud = function (paymentSettings) {
+    if (window.__BA_LOCAL_FALLBACK__) return Promise.resolve({ ok: true, localFallback: true });
     var token = getAdminToken();
     if (!token) return Promise.resolve({ ok: false, error: 'Sesi admin tidak ditemukan.' });
     return postGas({
@@ -483,7 +579,11 @@
       paymentSettings: paymentSettings
     });
   };
+
+  // INFO FROM FRONT END 3: Saklar ON/OFF layanan PPDB online di server
+  // Endpoint: POST { action: 'toggle_server_status', token, enabled } -> login_admin.gs
   window.toggleServerStatusOnCloud = function (enabled) {
+    if (window.__BA_LOCAL_FALLBACK__) return Promise.resolve({ ok: true, localFallback: true, serverEnabled: true });
     var token = getAdminToken();
     if (!token) return Promise.resolve({ ok: false, error: 'Sesi admin tidak ditemukan.' });
     return postGas({
@@ -493,7 +593,10 @@
     });
   };
 
+  // INFO FROM FRONT END 3: Tambah / Edit Berita & Papan Pengumuman
+  // Endpoint: POST { action: 'save_article', token, article } -> admin_pengumuman.gs (handleSaveArticleGas)
   window.saveArticleToCloud = function (article) {
+    if (window.__BA_LOCAL_FALLBACK__) return Promise.resolve({ ok: true, localFallback: true });
     var token = getAdminToken();
     if (!token) return Promise.resolve({ ok: false, error: 'Sesi admin tidak ditemukan.' });
     return postGas({
@@ -502,7 +605,11 @@
       article: article
     });
   };
+
+  // INFO FROM FRONT END 3: Hapus Berita & Papan Pengumuman
+  // Endpoint: POST { action: 'delete_article', token, id } -> admin_pengumuman.gs (handleDeleteArticleGas)
   window.deleteArticleFromCloud = function (id) {
+    if (window.__BA_LOCAL_FALLBACK__) return Promise.resolve({ ok: true, localFallback: true });
     var token = getAdminToken();
     if (!token) return Promise.resolve({ ok: false, error: 'Sesi admin tidak ditemukan.' });
     return postGas({
@@ -513,7 +620,7 @@
   };
 
   setInterval(function () {
-    if (!document.hidden) pullCloud();
+    if (!document.hidden && !window.__BA_LOCAL_FALLBACK__) pullCloud();
   }, 6000);
 })();
 // === GAS_CLOUD_END ===
