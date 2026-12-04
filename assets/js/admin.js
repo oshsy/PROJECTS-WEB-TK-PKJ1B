@@ -340,15 +340,25 @@ function setupImageUploadHelpers() {
 
         const reader = new FileReader();
         reader.onload = (event) => {
-          const base64Url = event.target.result;
-          if (previewId) {
-            const previewEl = document.getElementById(previewId);
-            if (previewEl) previewEl.src = base64Url;
-          }
-          if (hiddenInputId) {
-            const hiddenEl = document.getElementById(hiddenInputId);
-            if (hiddenEl) hiddenEl.value = base64Url;
-          }
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 800;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressedUrl = canvas.toDataURL('image/jpeg', 0.72);
+            if (previewId) {
+              const previewEl = document.getElementById(previewId);
+              if (previewEl) previewEl.src = compressedUrl;
+            }
+            if (hiddenInputId) {
+              const hiddenEl = document.getElementById(hiddenInputId);
+              if (hiddenEl) hiddenEl.value = compressedUrl;
+            }
+          };
+          img.src = event.target.result;
         };
         reader.readAsDataURL(file);
       }
@@ -698,10 +708,26 @@ function handleSaveArticle(e) {
     content: getInputValue('article-content')
   };
 
-  KindergartenDB.saveArticle(articleData);
+  window.__BA_SKIP_ADMIN_PUSH__ = true;
+  const savedArt = KindergartenDB.saveArticle(articleData);
   closeArticleModal();
-  showToast(id ? 'Berita berhasil diperbarui!' : 'Berita baru berhasil ditambahkan!', 'success');
   renderArticlesTab();
+
+  if (typeof window.saveArticleToCloud === 'function') {
+    window.saveArticleToCloud(savedArt)
+      .then((res) => {
+        if (res && res.ok) {
+          showToast(id ? 'Berita berhasil diperbarui ke server!' : 'Pengumuman baru dipublikasikan ke server!', 'success');
+        } else {
+          showToast((res && res.error) ? res.error : 'Tersimpan lokal, gagal kirim ke server.', 'warning');
+        }
+      })
+      .catch(() => {
+        showToast('Tersimpan lokal, gagal terhubung ke server.', 'warning');
+      });
+  } else {
+    showToast(id ? 'Berita berhasil diperbarui!' : 'Berita baru berhasil ditambahkan!', 'success');
+  }
 }
 
 function editArticle(id) {
@@ -710,9 +736,25 @@ function editArticle(id) {
 
 function confirmDeleteArticle(id, title) {
   if (confirm(`Apakah Anda yakin ingin menghapus berita:\n"${title}"?`)) {
+    window.__BA_SKIP_ADMIN_PUSH__ = true;
     KindergartenDB.deleteArticle(id);
-    showToast('Berita berhasil dihapus.', 'info');
     renderArticlesTab();
+
+    if (typeof window.deleteArticleFromCloud === 'function') {
+      window.deleteArticleFromCloud(id)
+        .then((res) => {
+          if (res && res.ok) {
+            showToast('Berita berhasil dihapus dari server.', 'info');
+          } else {
+            showToast((res && res.error) ? res.error : 'Terhapus lokal, gagal sinkron hapus ke server.', 'warning');
+          }
+        })
+        .catch(() => {
+          showToast('Terhapus lokal, gagal terhubung ke server.', 'warning');
+        });
+    } else {
+      showToast('Berita berhasil dihapus.', 'info');
+    }
   }
 }
 // ------------------------------------------------------------------------------

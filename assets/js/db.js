@@ -493,6 +493,25 @@
     });
   };
 
+  window.saveArticleToCloud = function (article) {
+    var token = getAdminToken();
+    if (!token) return Promise.resolve({ ok: false, error: 'Sesi admin tidak ditemukan.' });
+    return postGas({
+      action: 'save_article',
+      token: token,
+      article: article
+    });
+  };
+  window.deleteArticleFromCloud = function (id) {
+    var token = getAdminToken();
+    if (!token) return Promise.resolve({ ok: false, error: 'Sesi admin tidak ditemukan.' });
+    return postGas({
+      action: 'delete_article',
+      token: token,
+      id: id
+    });
+  };
+
   setInterval(function () {
     if (!document.hidden) pullCloud();
   }, 6000);
