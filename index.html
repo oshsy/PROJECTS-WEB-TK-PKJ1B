@@ -974,7 +974,6 @@
   <div id="lb"></div>
 </div>
 
-<!-- INFO FROM FRONT END 3: db.js otomatis menarik data publik dari Kode.gs (doGet) & fallback ke localStorage jika GAS dihapus -->
 <script src="assets/js/db.js?v=3"></script>
 <script src="assets/js/site-render.js"></script>
 <script src="script.js"></script>
@@ -990,9 +989,7 @@ document.querySelectorAll('.modal-overlay').forEach(function(m){
 });
 </script>
 <script src="admin-access.js?v=3"></script>
-<!-- INFO FROM FRONT END 3: Modul Papan Pengumuman & Berita Publik
-     Membaca data dari KindergartenDB.getArticles() (tersinkron dari admin_pengumuman.gs via db.js,
-     atau langsung dari localStorage saat Mode Lokal aktif). Menu otomatis tersembunyi jika kosong. -->
+<!-- POPUP PAPAN PENGUMUMAN & BERITA (MEMBACA DATA DARI KindergartenDB) -->
 <!-- POPUP PAPAN PENGUMUMAN & BERITA (HANYA AKTIF JIKA ADA DATA DI ADMIN) -->
 <div id="ann-popup" class="ann-modal" role="dialog" aria-modal="true" aria-labelledby="ann-modal-heading">
   <div class="ann-dialog">
