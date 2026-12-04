@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Kindergarten Admin Dashboard - Core Application Logic
  * Menangani semua modul: Overview, Profil, Berita, Galeri, Guru, PPDB, Pengaturan Biaya, & Inbox
  */
@@ -1421,7 +1421,7 @@ function handleSavePaymentSettings(e) {
     programs[progKey] = { minDp, items };
   });
 
-  KindergartenDB.updatePaymentSettings({
+  const payloadPs = {
     bankName: getInputValue('pay-bankName').trim(),
     accountNumber: getInputValue('pay-accountNumber').trim(),
     accountHolder: getInputValue('pay-accountHolder').trim(),
@@ -1430,10 +1430,80 @@ function handleSavePaymentSettings(e) {
     accountHolder2: getInputValue('pay-accountHolder2').trim(),
     waAdmin: getInputValue('pay-waAdmin').replace(/\D/g, ''),
     programs
-  });
+  };
 
-  showToast('Pengaturan rekening & rincian biaya PPDB berhasil disimpan!', 'success');
+  window.__BA_SKIP_ADMIN_PUSH__ = true;
+  KindergartenDB.updatePaymentSettings(payloadPs);
+
+  if (typeof window.savePaymentSettingsToCloud === 'function') {
+    window.savePaymentSettingsToCloud(payloadPs)
+      .then((res) => {
+        if (res && res.ok) {
+          showToast('Pengaturan rekening & biaya PPDB tersimpan ke server!', 'success');
+        } else {
+          showToast((res && res.error) ? res.error : 'Tersimpan lokal, gagal sinkron ke server.', 'warning');
+        }
+      })
+      .catch(() => {
+        showToast('Tersimpan lokal, koneksi server sedang bermasalah.', 'warning');
+      });
+  } else {
+    showToast('Pengaturan rekening & rincian biaya PPDB berhasil disimpan!', 'success');
+  }
 }
+
+let currentServerEnabledState = true;
+
+function updateServerStatusButtonUI(enabled) {
+  currentServerEnabledState = !!enabled;
+  const btn = document.getElementById('server-status-toggle-btn');
+  const dot = document.getElementById('server-status-dot');
+  const lbl = document.getElementById('server-status-label');
+  if (!btn || !dot || !lbl) return;
+
+  if (currentServerEnabledState) {
+    btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition';
+    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+    lbl.textContent = 'Server: ON';
+  } else {
+    btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition';
+    dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+    lbl.textContent = 'Server: OFF';
+  }
+}
+
+function handleToggleServerStatus() {
+  const nextState = !currentServerEnabledState;
+  const msg = nextState
+    ? 'Aktifkan kembali server PPDB online?'
+    : 'Nonaktifkan sementara (OFF) server PPDB online? Wali murid tidak akan bisa mengirim pendaftaran baru sampai diaktifkan lagi.';
+  if (!confirm(msg)) return;
+
+  if (typeof window.toggleServerStatusOnCloud !== 'function') {
+    showToast('Helper koneksi server belum siap.', 'error');
+    return;
+  }
+
+  window.toggleServerStatusOnCloud(nextState)
+    .then((res) => {
+      if (res && res.ok) {
+        const finalState = typeof res.serverEnabled === 'boolean' ? res.serverEnabled : nextState;
+        updateServerStatusButtonUI(finalState);
+        showToast(finalState ? 'Server PPDB berhasil diaktifkan (ON).' : 'Server PPDB dinonaktifkan (OFF).', finalState ? 'success' : 'warning');
+      } else {
+        showToast((res && res.error) ? res.error : 'Gagal mengubah status server.', 'error');
+      }
+    })
+    .catch(() => {
+      showToast('Gagal terhubung ke server Apps Script.', 'error');
+    });
+}
+
+window.addEventListener('ba_server_status', (e) => {
+  if (e && e.detail && typeof e.detail.enabled === 'boolean') {
+    updateServerStatusButtonUI(e.detail.enabled);
+  }
+});
 // <!-- END EDIT/ADD FRONT END 3 -->
 
 function getInputValue(id) {

@@ -372,6 +372,10 @@
       if (!token) return Promise.resolve();
       return postGas({ action: 'admin_pull', token: token }).then(function (res) {
         if (!res || !res.ok) return;
+        if (typeof res.serverEnabled === 'boolean') {
+          window.__BA_SERVER_ENABLED__ = res.serverEnabled;
+          try { window.dispatchEvent(new CustomEvent('ba_server_status', { detail: { enabled: res.serverEnabled } })); } catch (e) {}
+        }
         var remote = res.data || {};
         var merged = Object.assign({}, local);
         PUBLIC_KEYS.forEach(function (k) {
@@ -390,7 +394,11 @@
       return fetch(GAS_URL + '?t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
         .then(function (r) { return r.json(); })
         .then(function (res) {
-          if (!res || !res.ok || !res.data) return;
+          if (!res) return;
+          var srvOn = (typeof res.serverEnabled === 'boolean') ? res.serverEnabled : !res.offline;
+          window.__BA_SERVER_ENABLED__ = srvOn;
+          try { window.dispatchEvent(new CustomEvent('ba_server_status', { detail: { enabled: srvOn } })); } catch (e) {}
+          if (!res.ok || !res.data) return;
           var merged = Object.assign({}, local);
           var changed = false;
           PUBLIC_KEYS.forEach(function (k) {
@@ -416,12 +424,18 @@
     lastSnapshot = curStr;
 
     if (isAdminPage()) {
+      if (window.__BA_SKIP_ADMIN_PUSH__) {
+        window.__BA_SKIP_ADMIN_PUSH__ = false;
+        return;
+      }
       var token = getAdminToken();
       if (token) {
         postGas({ action: 'admin_push', token: token, data: cur }).catch(function () {});
       }
       return;
     }
+
+    if (window.__BA_DIRECT_PPDB_SYNC__) return;
 
     var prevIds = new Set((prev.ppdb || []).map(function (x) { return x.id; }));
     (cur.ppdb || []).forEach(function (item) {
@@ -459,6 +473,26 @@
   ensureSeededLocal();
   lastSnapshot = localStorage.getItem(DB_KEY) || '';
   pullCloud();
+  window.BA_GAS_URL = GAS_URL;
+  window.savePaymentSettingsToCloud = function (paymentSettings) {
+    var token = getAdminToken();
+    if (!token) return Promise.resolve({ ok: false, error: 'Sesi admin tidak ditemukan.' });
+    return postGas({
+      action: 'update_payment_settings',
+      token: token,
+      paymentSettings: paymentSettings
+    });
+  };
+  window.toggleServerStatusOnCloud = function (enabled) {
+    var token = getAdminToken();
+    if (!token) return Promise.resolve({ ok: false, error: 'Sesi admin tidak ditemukan.' });
+    return postGas({
+      action: 'toggle_server_status',
+      token: token,
+      enabled: !!enabled
+    });
+  };
+
   setInterval(function () {
     if (!document.hidden) pullCloud();
   }, 6000);
