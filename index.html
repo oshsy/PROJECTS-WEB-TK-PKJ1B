@@ -1013,7 +1013,7 @@ document.querySelectorAll('.modal-overlay').forEach(function(m){
       <!-- View 2: Detail Pengumuman -->
       <div id="ann-detail-view" hidden>
         <button type="button" class="ann-back-btn" id="ann-back">← Kembali ke Daftar</button>
-        <img id="ann-detail-img" class="ann-detail-cover" src="" alt="Gambar Pengumuman">
+        <img id="ann-detail-img" class="ann-detail-cover" src="" alt="Gambar Pengumuman" onerror="this.style.display='none'">
         <div class="ann-meta-row">
           <span id="ann-detail-cat" class="ann-cat">Pengumuman</span>
           <span id="ann-detail-meta" class="ann-date"></span>
@@ -1084,7 +1084,7 @@ document.querySelectorAll('.modal-overlay').forEach(function(m){
       return (
         '<article class="ann-item" data-art-id="' + esc(art.id) + '">' +
           '<div class="ann-thumb">' +
-            '<img src="' + esc(thumb) + '" alt="' + esc(art.title) + '" loading="lazy">' +
+            '<img src="' + esc(thumb) + '" alt="' + esc(art.title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'images/slide1.jpeg\'">' +
           '</div>' +
           '<div class="ann-info">' +
             '<div class="ann-meta-row">' +
