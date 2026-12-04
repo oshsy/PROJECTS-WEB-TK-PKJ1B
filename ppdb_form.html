@@ -1,4 +1,20 @@
 <!DOCTYPE html>
+<!--
+============================================================================
+INFO FROM FRONT END 3 - PORTAL PENDAFTARAN & PEMBAYARAN PPDB ONLINE
+----------------------------------------------------------------------------
+1. Halaman ini membaca konfigurasi rekening resmi & rincian tarif per jenjang
+   dari KindergartenDB.getPaymentSettings() (disinkronkan oleh assets/js/db.js).
+2. Integrasi Backend Google Apps Script (Kode.gs -> ppdb_form.gs):
+   - action: 'submit_ppdb'     -> Mengirim pendaftaran baru & bukti transfer.
+   - action: 'check_ppdb'      -> Mencari status verifikasi wali murid.
+   - action: 'update_own_ppdb' -> Mengirim upload ulang bukti, biodata lengkap,
+                                  dan bukti transfer pelunasan.
+3. AUTO-FALLBACK MODE LOKAL:
+   Jika deployment Apps Script dihapus atau tidak terjangkau, seluruh alur
+   PPDB otomatis memakai localStorage ('kindergartenDB_v1') tanpa error.
+============================================================================
+-->
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -1457,13 +1473,28 @@
   });
 </script>
 <script>
+// ============================================================================
+// INFO FROM FRONT END 3 - SINKRONISASI PPDB KE GOOGLE APPS SCRIPT + AUTO-FALLBACK
+// ----------------------------------------------------------------------------
+// Menghubungkan form PPDB publik ke Kode.gs -> ppdb_form.gs.
+// Jika server Apps Script dihapus (404 / HTML / offline), otomatis jatuh ke
+// penyimpanan lokal (localStorage via KindergartenDB) tanpa mengganggu user.
+// ============================================================================
 (function () {
   var GAS_PPDB_URL = 'https://script.google.com/macros/s/AKfycbxPGwUNX0DYEB6pENGRlfnozt4x0N7SmAday9Uslam_MvEz5ZXxWhRnYc4qQrV94iWe/exec';
   window.__BA_DIRECT_PPDB_SYNC__ = true;
   var activeServerItem = null;
   var serverOfflineNotice = false;
 
+  function setPpdbLocalFallback(active) {
+    window.__BA_LOCAL_FALLBACK__ = !!active;
+    if (active) {
+      applyServerStateToForm(true);
+    }
+  }
+
   function applyServerStateToForm(enabled) {
+    if (window.__BA_LOCAL_FALLBACK__) enabled = true;
     var submitBtn = document.querySelector('#form-ppdb-awal button[type="submit"]');
     if (!enabled) {
       showServerOfflineBanner('Server PPDB online sedang dinonaktifkan sementara (OFF) oleh Panitia.');
@@ -1486,17 +1517,38 @@
 
   window.addEventListener('ba_server_status', function (e) {
     if (e && e.detail && typeof e.detail.enabled === 'boolean') {
-      applyServerStateToForm(e.detail.enabled);
+      if (e.detail.localFallback) setPpdbLocalFallback(true);
+      else applyServerStateToForm(e.detail.enabled);
     }
   });
 
+  // INFO FROM FRONT END 3: Helper POST ke doPost(e) di Kode.gs -> ppdb_form.gs
   function gasPost(payload) {
+    if (!GAS_PPDB_URL || GAS_PPDB_URL.indexOf('http') !== 0) {
+      setPpdbLocalFallback(true);
+      return Promise.resolve({ ok: true, localFallback: true });
+    }
     return fetch(GAS_PPDB_URL, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
-    }).then(function (r) { return r.json(); });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP_' + r.status);
+      return r.text();
+    }).then(function (txt) {
+      var data;
+      try {
+        data = JSON.parse(txt);
+      } catch (e) {
+        throw new Error('GAS_DELETED_OR_HTML');
+      }
+      setPpdbLocalFallback(false);
+      return data;
+    }).catch(function () {
+      setPpdbLocalFallback(true);
+      return { ok: true, localFallback: true };
+    });
   }
 
   function upsertLocalRecord(rec) {
@@ -1510,6 +1562,7 @@
       else db.ppdb[idx] = Object.assign({}, db.ppdb[idx], rec);
       localStorage.setItem(key, JSON.stringify(db));
       if (window.KindergartenDB && KindergartenDB.reload) KindergartenDB.reload();
+      window.dispatchEvent(new Event('kindergarten_db_updated'));
     } catch (e) {}
   }
 
@@ -1529,6 +1582,8 @@
 
   var _origRenderPortal = window.handleSearchPortal;
 
+  // INFO FROM FRONT END 3: Tahap 1 - Kirim Pendaftaran Baru + Bukti Transfer
+  // Endpoint: POST { action: 'submit_ppdb', record } -> Kode.gs -> ppdb_form.gs (handleSubmitPpdb)
   window.handleSubmitAwal = function (e) {
     e.preventDefault();
     var prog = document.getElementById('in-programClass').value;
@@ -1547,7 +1602,7 @@
 
     var btn = e.target.querySelector('button[type="submit"]');
     var oldBtnTxt = btn ? btn.textContent : '';
-    if (btn) { btn.disabled = true; btn.textContent = 'Mengirim ke Server PPDB...'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Mengirim Pendaftaran...'; }
 
     var targetBankLabel = selectedBankOpt === 2
       ? (PAY_CFG.bankName2 || 'BRI') + ' (' + (PAY_CFG.accountNumber2 || '006701006532536') + ')'
@@ -1591,6 +1646,7 @@
           alert((res && res.error) ? res.error : 'Gagal mengirim pendaftaran ke server.');
           return;
         }
+        // Simpan ke localStorage (baik sebagai cache maupun mode fallback utama)
         upsertLocalRecord(record);
         activeServerItem = record;
         lastCreatedId = record.id;
@@ -1603,14 +1659,13 @@
         document.getElementById('st-1').classList.add('done');
         document.getElementById('st-2').classList.add('active');
       })
-      .catch(function () {
-        alert('Gagal terhubung ke server Google Apps Script. Periksa koneksi internet Anda.');
-      })
       .finally(function () {
         if (btn) { btn.disabled = false; btn.textContent = oldBtnTxt; }
       });
   };
 
+  // INFO FROM FRONT END 3: Tahap 2 - Cek Status Pendaftaran Wali Murid
+  // Endpoint: POST { action: 'check_ppdb', query } -> Kode.gs -> ppdb_form.gs (handleCheckPpdb)
   window.handleSearchPortal = function (e, silent) {
     if (e) e.preventDefault();
     var qInput = document.getElementById('portal-query');
@@ -1619,7 +1674,7 @@
     if (!q) return;
 
     var syncLbl = document.getElementById('portal-sync-text');
-    if (syncLbl && !silent) syncLbl.textContent = 'Menghubungkan ke server Apps Script...';
+    if (syncLbl && !silent) syncLbl.textContent = 'Memeriksa status pendaftaran...';
 
     gasPost({ action: 'check_ppdb', query: q })
       .then(function (res) {
@@ -1628,19 +1683,24 @@
           if (syncLbl) syncLbl.textContent = 'Server PPDB sedang OFF';
           return;
         }
-        if (res && res.ok && Array.isArray(res.matches) && res.matches.length > 0) {
+        if (res && !res.localFallback && res.ok && Array.isArray(res.matches) && res.matches.length > 0) {
           var found = res.matches[0];
           activeServerItem = found;
           upsertLocalRecord(found);
           if (qInput && !qInput.value.trim()) qInput.value = found.id;
         }
         _origRenderPortal(null, silent);
+        if (res && res.localFallback && syncLbl) {
+          syncLbl.textContent = 'Mode Lokal Aktif • Data tersimpan di browser';
+        }
       })
       .catch(function () {
         _origRenderPortal(null, silent);
       });
   };
 
+  // INFO FROM FRONT END 3: Tahap 3 & 4 - Update Data Wali Murid (Upload Ulang, Biodata, Pelunasan)
+  // Endpoint: POST { action: 'update_own_ppdb', id, phone, patch } -> Kode.gs -> ppdb_form.gs
   function sendOwnPatch(patch, successMsg) {
     var id = document.getElementById('active-ppdb-id').value;
     var localRec = (window.KindergartenDB && KindergartenDB.getPPDBById) ? KindergartenDB.getPPDBById(id) : null;
@@ -1661,11 +1721,8 @@
           KindergartenDB.updatePPDB(id, patch);
         }
         uploadedBase64 = '';
-        alert(successMsg);
+        alert(res.localFallback ? (successMsg + ' (Mode Lokal)') : successMsg);
         window.handleSearchPortal(null, false);
-      })
-      .catch(function () {
-        alert('Gagal terhubung ke server Google Apps Script.');
       });
   }
 
@@ -1677,7 +1734,7 @@
     sendOwnPatch({
       dpProof: uploadedBase64,
       status: 'Menunggu Verifikasi'
-    }, 'Bukti transfer ulang berhasil dikirim ke server!');
+    }, 'Bukti transfer ulang berhasil dikirim!');
   };
 
   window.submitBiodata = function (e) {
@@ -1691,7 +1748,7 @@
       parentJob: document.getElementById('bio-job').value.trim(),
       address: document.getElementById('bio-address').value.trim(),
       formCompleted: true
-    }, 'Biodata calon siswa berhasil disimpan ke server!');
+    }, 'Biodata calon siswa berhasil disimpan!');
   };
 
   window.submitPelunasan = function (e) {
@@ -1705,24 +1762,24 @@
       pelunasanSender: document.getElementById('pel-sender').value.trim(),
       pelunasanProof: uploadedBase64,
       status: 'Menunggu Verifikasi Pelunasan'
-    }, 'Bukti pelunasan berhasil dikirim ke server!');
+    }, 'Bukti pelunasan berhasil dikirim!');
   };
 
-  // Sinkronisasi ringan setiap 25 detik HANYA jika tab aktif & sedang menunggu/cek status
+  // Sinkronisasi ringan setiap 25 detik jika tab aktif & mode cloud aktif
   setInterval(function () {
-    if (document.hidden || serverOfflineNotice) return;
+    if (document.hidden || serverOfflineNotice || window.__BA_LOCAL_FALLBACK__) return;
     var waitingSuccess = lastCreatedId && !document.getElementById('reg-success-wrap').classList.contains('hidden');
     var portalOpen = !document.getElementById('view-portal').classList.contains('hidden') &&
                      document.getElementById('active-ppdb-id').value;
 
     if (waitingSuccess) {
       gasPost({ action: 'check_ppdb', query: lastCreatedId }).then(function (res) {
-        if (res && res.ok && res.matches && res.matches[0]) {
+        if (res && !res.localFallback && res.ok && res.matches && res.matches[0]) {
           activeServerItem = res.matches[0];
           upsertLocalRecord(res.matches[0]);
           if (typeof syncLivePPDBState === 'function') syncLivePPDBState();
         }
-      }).catch(function () {});
+      });
     } else if (portalOpen) {
       window.handleSearchPortal(null, true);
     }
