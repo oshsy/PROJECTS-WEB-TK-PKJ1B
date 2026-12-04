@@ -866,37 +866,7 @@
   </div>
 </footer>
 
-<script src="assets/js/db.js?v=3">  if (location.protocol === 'file:') {
-    document.addEventListener('DOMContentLoaded', function () {
-      var wrap = document.querySelector('.ppdb-wrap');
-      if (wrap && !document.getElementById('file-protocol-warn')) {
-        var warn = document.createElement('div');
-        warn.id = 'file-protocol-warn';
-        warn.style.cssText = 'background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;padding:12px 16px;border-radius:14px;margin-bottom:16px;font-size:.82rem;line-height:1.5;';
-        warn.innerHTML = '<strong>Perhatian Mode File Lokal (file:///):</strong> Browser memisahkan penyimpanan antar file HTML jika dibuka langsung tanpa server lokal. Jalankan lewat <strong>VS Code Live Server / http://localhost</strong> agar data pendaftaran otomatis muncul di <code>admin.html</code>.';
-        wrap.insertBefore(warn, wrap.firstChild);
-      }
-    });
-  }
-
-  function pushStateToOpener() {
-    if (window.opener && !window.opener.closed) {
-      try {
-        window.opener.postMessage({
-          type: 'KINDERGARTEN_DB_SYNC',
-          raw: localStorage.getItem('kindergartenDB_v1') || ''
-        }, '*');
-      } catch (err) {}
-    }
-  }
-
-  window.addEventListener('kindergarten_db_updated', pushStateToOpener);
-  window.addEventListener('message', function (e) {
-    if (e.data && e.data.type === 'KINDERGARTEN_DB_SYNC' && e.data.raw && window.KindergartenDB && KindergartenDB.mergeRawState) {
-      KindergartenDB.mergeRawState(e.data.raw);
-    }
-  });
-</script>
+<script src="assets/js/db.js?v=3"></script>
 <script>
   KindergartenDB.init();
   var PAY_CFG = KindergartenDB.getPaymentSettings();
@@ -1489,8 +1459,36 @@
 <script>
 (function () {
   var GAS_PPDB_URL = 'https://script.google.com/macros/s/AKfycbxPGwUNX0DYEB6pENGRlfnozt4x0N7SmAday9Uslam_MvEz5ZXxWhRnYc4qQrV94iWe/exec';
+  window.__BA_DIRECT_PPDB_SYNC__ = true;
   var activeServerItem = null;
   var serverOfflineNotice = false;
+
+  function applyServerStateToForm(enabled) {
+    var submitBtn = document.querySelector('#form-ppdb-awal button[type="submit"]');
+    if (!enabled) {
+      showServerOfflineBanner('Server PPDB online sedang dinonaktifkan sementara (OFF) oleh Panitia.');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.55';
+        submitBtn.textContent = 'Pendaftaran Online Sedang Ditutup Sementara';
+      }
+    } else if (serverOfflineNotice) {
+      serverOfflineNotice = false;
+      var banner = document.getElementById('ba-server-off-banner');
+      if (banner) banner.remove();
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '';
+        submitBtn.textContent = 'Kirim Pendaftaran & Bukti Transfer';
+      }
+    }
+  }
+
+  window.addEventListener('ba_server_status', function (e) {
+    if (e && e.detail && typeof e.detail.enabled === 'boolean') {
+      applyServerStateToForm(e.detail.enabled);
+    }
+  });
 
   function gasPost(payload) {
     return fetch(GAS_PPDB_URL, {
@@ -1559,7 +1557,7 @@
 
     var record = {
       id: regId,
-      registerDate: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+      registerDate: new Date().toISOString().slice(0, 10),
       status: 'Menunggu Verifikasi',
       notes: '',
       childName: document.getElementById('in-childName').value.trim(),

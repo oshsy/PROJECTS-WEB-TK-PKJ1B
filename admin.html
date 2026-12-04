@@ -197,6 +197,10 @@
       </div>
 
       <div class="flex items-center gap-3">
+        <button type="button" id="server-status-toggle-btn" onclick="handleToggleServerStatus()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition" title="Aktifkan / Nonaktifkan Server PPDB Online">
+          <span id="server-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span id="server-status-label">Server: ON</span>
+        </button>
         <a href="ppdb_form.html" target="_blank" rel="opener" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
           <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i>
           <span>Portal PPDB</span>
