@@ -604,7 +604,7 @@ function renderArticlesTab() {
     tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400 text-sm">Tidak ada artikel atau pengumuman yang cocok dengan pencarian.</td></tr>`;
     return;
   }
-/**PERLU EDIT FRONT END 3 */
+/** CATATAN HAPUS images unsplash */
   tbody.innerHTML = filtered.map(item => `
     <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
       <td class="py-3 px-4">
@@ -905,6 +905,9 @@ function renderTeachersTab() {
     return;
   }
 
+  
+/*Note hapus unsplash images*/
+  
   grid.innerHTML = filtered.map(tch => `
     <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition text-center flex flex-col justify-between">
       <div>
@@ -1216,6 +1219,9 @@ function confirmDeletePPDB(id, childName) {
   }
 }
 
+
+/* FIX CVS BUG FRONT END 3*/
+
 function exportPPDBData() {
   const csvData = KindergartenDB.exportPPDBToCSV();
   if (!csvData) {
@@ -1223,16 +1229,16 @@ function exportPPDBData() {
     return;
   }
 
-  const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+  const content = csvData.startsWith('\uFEFF') ? csvData : '\uFEFF' + csvData;
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.setAttribute('href', url);
-  // <!-- EDIT/ADD FRONT END 3 -->
-  link.setAttribute('download', `DATA_PPDB_BA_AISYIYAH_PACITAN_${new Date().toISOString().split('T')[0]}.csv`);
-  // <!-- END EDIT/ADD FRONT END 3 -->
+  link.href = url;
+  link.download = `DATA_PPDB_BA_AISYIYAH_PACITAN_${new Date().toISOString().split('T')[0]}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 
   showToast('Data PPDB berhasil diekspor ke format CSV / Excel!', 'success');
 }
@@ -1242,6 +1248,7 @@ function printPPDBData() {
 }
 
 // <!-- EDIT/ADD FRONT END 3 -->
+
 // =========================================================================
 // 7. PENGATURAN REKENING & RINCIAN BIAYA PPDB
 // =========================================================================
