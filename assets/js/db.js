@@ -1,7 +1,7 @@
 /**
- * db.js - State & Storage Utama Website BA 'Aisyiyah Pacitan (localStorage + Hook API MySQL)
- * Front End membaca/menulis lewat KindergartenDB.
- * Tim Back End cukup sambungkan endpoint MySQL di blok BACKEND_MYSQL_BRIDGE_START bagian bawah.
+- db.js - State & Storage Utama Website BA 'Aisyiyah Pacitan (localStorage + Hook API MySQL)
+- Front End membaca/menulis lewat KindergartenDB.
+- Tim Back End cukup sambungkan endpoint MySQL di blok BACKEND_MYSQL_BRIDGE_START bagian bawah.
  */
 (function () {
   'use strict';
@@ -105,7 +105,7 @@
   var cache = null;
   var lastRawSnapshot = null;
   function load() {
-        var currentRawCheck = null;
+    var currentRawCheck = null;
     try { currentRawCheck = localStorage.getItem(KEY); } catch (err) {}
     if (cache && currentRawCheck === lastRawSnapshot) return cache;
     cache = null;
@@ -261,19 +261,8 @@
     },
     updatePPDBStatus: function (id, status, notes) { var r = find(load().ppdb, id); if (r) { r.status = status; r.notes = notes; save(); } },
     deletePPDB: function (id) { remove(load().ppdb, id); },
-    
-    /* FIX BUG CVS 
-      ______    ______   __     __ 
- /      \  /      \ |  \   |  \
-|  $$$$$$\|  $$$$$$\| $$   | $$
-| $$   \$$| $$___\$$| $$   | $$
-| $$       \$$    \  \$$\ /  $$
-| $$   __  _\$$$$$$\  \$$\  $$ 
-| $$__/  \|  \__| $$   \$$ $$  
- \$$    $$ \$$    $$    \$$$   
-  \$$$$$$   \$$$$$$      \$                                   
-    */
-    
+
+    /* FIX BUG CSV & XLSX */
     exportPPDBToCSV: function () {
       var l = load().ppdb;
       if (!l.length) return '';
@@ -320,23 +309,7 @@
       return '\uFEFF' + [headerRow].concat(dataRows).join('\r\n');
     },
 
-    getSections: function () { return load().sections.slice().sort(function (a, b) { return a.order - b.order; }); },
-    toggleSection: function (id, enabled) { var s = find(load().sections, id); if (s && s.canToggle) { s.enabled = !!enabled; save(); } },
-    reorderSection: function (id, dir) {
-      var l = this.getSections(), i = l.findIndex(function (s) { return s.id === id; }), j = dir === 'up' ? i - 1 : i + 1;
-      if (i < 0 || j < 0 || j >= l.length) return;
-      var t = l[i].order; l[i].order = l[j].order; l[j].order = t; save();
-    },
-    exportJSON: function () { return JSON.stringify(load(), null, 2); },
-    importJSON: function (str) {
-      try { var d = JSON.parse(str); if (!d || typeof d !== 'object' || !d.profile) throw new Error('Format berkas tidak dikenali.'); cache = null; localStorage.setItem(KEY, JSON.stringify(d)); load(); save(); return { success: true }; }
-      catch (e) { return { success: false, error: e.message }; }
-    },
-    resetToDefaults: function () { cache = seed(); save(); cache = null; }
-  };
-})();
-
-exportPPDBToXLSX: function () {
+    exportPPDBToXLSX: function () {
       var l = load().ppdb;
       if (!l.length) return null;
 
@@ -372,7 +345,6 @@ exportPPDBToXLSX: function () {
         });
       });
 
-      // Hitung lebar otomatis tiap kolom agar tidak ada ####### atau teks terpotong
       var colWidths = headers.map(function (h, idx) {
         var maxLen = h.length;
         rows.forEach(function (row) {
@@ -495,7 +467,6 @@ exportPPDBToXLSX: function () {
         { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
       ];
 
-      // Builder ZIP murni tanpa library eksternal
       var crcTable = (function () {
         var t = new Uint32Array(256);
         for (var i = 0; i < 256; i++) {
@@ -564,17 +535,23 @@ exportPPDBToXLSX: function () {
       });
     },
 
-/* migrate 1957 - 1953
-   __    ______   _______   ________          __    ______   _______    ______  
- _/  \  /      \ |       \ |        \       _/  \  /      \ |       \  /      \ 
-|   $$ |  $$$$$$\| $$$$$$$  \$$$$$$$$      |   $$ |  $$$$$$\| $$$$$$$ |  $$$$$$\
- \$$$$ | $$__/ $$| $$____      /  $$        \$$$$ | $$__/ $$| $$____   \$$__| $$
-  | $$  \$$    $$| $$    \    /  $$          | $$  \$$    $$| $$    \   |     $$
-  | $$  _\$$$$$$$ \$$$$$$$\  /  $$           | $$  _\$$$$$$$ \$$$$$$$\ __\$$$$$\
- _| $$_|  \__/ $$|  \__| $$ /  $$           _| $$_|  \__/ $$|  \__| $$|  \__| $$
-|   $$ \\$$    $$ \$$    $$|  $$           |   $$ \\$$    $$ \$$    $$ \$$    $$
- \$$$$$$ \$$$$$$   \$$$$$$  \$$             \$$$$$$ \$$$$$$   \$$$$$$   \$$$$$$                                                                                                                         
-*/
+    getSections: function () { return load().sections.slice().sort(function (a, b) { return a.order - b.order; }); },
+    toggleSection: function (id, enabled) { var s = find(load().sections, id); if (s && s.canToggle) { s.enabled = !!enabled; save(); } },
+    reorderSection: function (id, dir) {
+      var l = this.getSections(), i = l.findIndex(function (s) { return s.id === id; }), j = dir === 'up' ? i - 1 : i + 1;
+      if (i < 0 || j < 0 || j >= l.length) return;
+      var t = l[i].order; l[i].order = l[j].order; l[j].order = t; save();
+    },
+    exportJSON: function () { return JSON.stringify(load(), null, 2); },
+    importJSON: function (str) {
+      try { var d = JSON.parse(str); if (!d || typeof d !== 'object' || !d.profile) throw new Error('Format berkas tidak dikenali.'); cache = null; localStorage.setItem(KEY, JSON.stringify(d)); load(); save(); return { success: true }; }
+      catch (e) { return { success: false, error: e.message }; }
+    },
+    resetToDefaults: function () { cache = seed(); save(); cache = null; }
+  };
+})();
+
+/* migrate 1957 - 1953 */
 (function () {
   try {
     var k = 'kindergartenDB_v1';
@@ -590,6 +567,7 @@ exportPPDBToXLSX: function () {
 // ============================================================================
 // INFO UNTUK BACK END - SLOT INTEGRASI REST API MYSQL
 // ----------------------------------------------------------------------------
+// 1. Seluruh integrasi Google Apps Script sudah dihapus sesuai permintaan Back End.
 // 2. Saat ini seluruh data disimpan bersih di localStorage ('kindergartenDB_v1').
 // 3. Untuk menyambungkan ke database MySQL:
 //    - Isi variabel BACKEND_API_URL di bawah dengan URL endpoint API MySQL kalian.
@@ -603,7 +581,6 @@ exportPPDBToXLSX: function () {
 
   // [BACK END] Isi URL endpoint API MySQL di sini (misal: 'https://domain.com/api/index.php')
   var BACKEND_API_URL = ''; /* ISI */
-  
   var DB_KEY = 'kindergartenDB_v1';
 
   window.BA_BACKEND_API_URL = BACKEND_API_URL;
@@ -631,7 +608,7 @@ exportPPDBToXLSX: function () {
     var snapshot = readLocal();
     if (!snapshot) return;
 
-    // [BACK END] Sesuaikan payload/header fetch di bawah ini dengan API MySQL kalian: hapus komwn /* jika udah ready
+    // [BACK END] Sesuaikan payload/header fetch di bawah ini dengan API MySQL kalian: hapus komen /* jika udah ready
     /*
     fetch(BACKEND_API_URL, {
       method: 'POST',
