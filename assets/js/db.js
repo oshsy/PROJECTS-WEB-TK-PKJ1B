@@ -261,8 +261,19 @@
     },
     updatePPDBStatus: function (id, status, notes) { var r = find(load().ppdb, id); if (r) { r.status = status; r.notes = notes; save(); } },
     deletePPDB: function (id) { remove(load().ppdb, id); },
-
-    /* FIX BUG CVS */
+    
+    /* FIX BUG CVS 
+      ______    ______   __     __ 
+ /      \  /      \ |  \   |  \
+|  $$$$$$\|  $$$$$$\| $$   | $$
+| $$   \$$| $$___\$$| $$   | $$
+| $$       \$$    \  \$$\ /  $$
+| $$   __  _\$$$$$$\  \$$\  $$ 
+| $$__/  \|  \__| $$   \$$ $$  
+ \$$    $$ \$$    $$    \$$$   
+  \$$$$$$   \$$$$$$      \$                                   
+    */
+    
     exportPPDBToCSV: function () {
       var l = load().ppdb;
       if (!l.length) return '';
@@ -325,9 +336,245 @@
   };
 })();
 
+exportPPDBToXLSX: function () {
+      var l = load().ppdb;
+      if (!l.length) return null;
 
+      var headers = [
+        'No. Registrasi', 'Tanggal Daftar', 'Nama Lengkap Anak', 'Nama Panggilan',
+        'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'NIK Anak',
+        'Program / Jenjang', 'Nama Orang Tua', 'Pekerjaan Orang Tua', 'No. WhatsApp',
+        'Alamat Domisili', 'Skema Bayar', 'Nominal DP/Awal', 'Pengirim DP/Awal',
+        'Nominal Pelunasan', 'Pengirim Pelunasan', 'Status Biodata', 'Status Verifikasi', 'Catatan Panitia'
+      ];
 
-// migrate_1957_to_1953
+      var cols = [
+        'id', 'registerDate', 'childName', 'nickname',
+        'gender', 'birthPlace', 'birthDate', 'childNik',
+        'programClass', 'parentName', 'parentJob', 'parentPhone',
+        'address', 'paymentScheme', 'dpAmount', 'dpSender',
+        'pelunasanAmount', 'pelunasanSender', 'formCompleted', 'status', 'notes'
+      ];
+
+      var formatVal = function (v, col) {
+        if (col === 'formCompleted') return v ? 'Lengkap' : 'Belum Lengkap';
+        if (col === 'paymentScheme') {
+          var s = String(v || '').toLowerCase();
+          if (s === 'dp') return 'Uang Muka (DP)';
+          if (s === 'lunas') return 'Lunas';
+        }
+        return v == null ? '' : String(v);
+      };
+
+      var rows = l.map(function (r) {
+        return cols.map(function (c) {
+          return formatVal(r[c], c).replace(/\r?\n/g, ' ').trim();
+        });
+      });
+
+      // Hitung lebar otomatis tiap kolom agar tidak ada ####### atau teks terpotong
+      var colWidths = headers.map(function (h, idx) {
+        var maxLen = h.length;
+        rows.forEach(function (row) {
+          var len = (row[idx] || '').length;
+          if (len > maxLen) maxLen = len;
+        });
+        return Math.min(44, Math.max(13, maxLen + 4));
+      });
+
+      function escXml(str) {
+        return String(str || '')
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function colLetter(n) {
+        var s = '';
+        while (n >= 0) {
+          s = String.fromCharCode((n % 26) + 65) + s;
+          n = Math.floor(n / 26) - 1;
+        }
+        return s;
+      }
+
+      function cellXml(rIdx, cIdx, val, styleIdx) {
+        var ref = colLetter(cIdx) + rIdx;
+        return '<c r="' + ref + '" s="' + styleIdx + '" t="inlineStr"><is><t xml:space="preserve">' + escXml(val) + '</t></is></c>';
+      }
+
+      var colsXml = '<cols>' + colWidths.map(function (w, i) {
+        return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+      }).join('') + '</cols>';
+
+      var todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      var sheetRows = [];
+      sheetRows.push('<row r="1" ht="24" customHeight="1">' + cellXml(1, 0, "DATA PENDAFTAR PPDB ONLINE — BUSTANUL ATHFAL 'AISYIYAH PACITAN", 1) + '</row>');
+      sheetRows.push('<row r="2" ht="18" customHeight="1">' + cellXml(2, 0, 'Tanggal Ekspor: ' + todayStr + ' • Total Pendaftar: ' + rows.length + ' Anak', 2) + '</row>');
+      sheetRows.push('<row r="4" ht="28" customHeight="1">' + headers.map(function (h, cIdx) { return cellXml(4, cIdx, h, 3); }).join('') + '</row>');
+
+      rows.forEach(function (row, rOffset) {
+        var rNum = rOffset + 5;
+        var maxCellLen = row.reduce(function (m, v) { return Math.max(m, v.length); }, 0);
+        var rowHt = maxCellLen > 42 ? 32 : 22;
+        sheetRows.push('<row r="' + rNum + '" ht="' + rowHt + '" customHeight="1">' + row.map(function (val, cIdx) {
+          return cellXml(rNum, cIdx, val, 4);
+        }).join('') + '</row>');
+      });
+
+      var sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        colsXml +
+        '<sheetData>' + sheetRows.join('') + '</sheetData>' +
+        '</worksheet>';
+
+      var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="3">' +
+          '<font><sz val="11"/><color rgb="FF1E293B"/><name val="Calibri"/></font>' +
+          '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+          '<font><b/><sz val="14"/><color rgb="FF0F766E"/><name val="Calibri"/></font>' +
+        '</fonts>' +
+        '<fills count="3">' +
+          '<fill><patternFill patternType="none"/></fill>' +
+          '<fill><patternFill patternType="gray125"/></fill>' +
+          '<fill><patternFill patternType="solid"><fgColor rgb="FF0F766E"/><bgColor indexed="64"/></patternFill></fill>' +
+        '</fills>' +
+        '<borders count="2">' +
+          '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+          '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>' +
+        '</borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="5">' +
+          '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+          '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+          '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+          '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+          '<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+        '</cellXfs>' +
+        '</styleSheet>';
+
+      var files = [
+        {
+          name: '[Content_Types].xml',
+          data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+            '<Default Extension="xml" ContentType="application/xml"/>' +
+            '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+            '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+            '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+            '</Types>'
+        },
+        {
+          name: '_rels/.rels',
+          data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+            '</Relationships>'
+        },
+        {
+          name: 'xl/_rels/workbook.xml.rels',
+          data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+            '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+            '</Relationships>'
+        },
+        {
+          name: 'xl/workbook.xml',
+          data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+            '<sheets><sheet name="Data PPDB" sheetId="1" r:id="rId1"/></sheets>' +
+            '</workbook>'
+        },
+        { name: 'xl/styles.xml', data: stylesXml },
+        { name: 'xl/worksheets/sheet1.xml', data: sheetXml }
+      ];
+
+      // Builder ZIP murni tanpa library eksternal
+      var crcTable = (function () {
+        var t = new Uint32Array(256);
+        for (var i = 0; i < 256; i++) {
+          var c = i;
+          for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes) {
+        var c = 0xFFFFFFFF;
+        for (var i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      var enc = new TextEncoder();
+      var localChunks = [];
+      var centralChunks = [];
+      var offset = 0;
+
+      files.forEach(function (f) {
+        var nameBytes = enc.encode(f.name);
+        var dataBytes = enc.encode(f.data);
+        var crc = crc32(dataBytes);
+
+        var lfh = new Uint8Array(30 + nameBytes.length);
+        var lv = new DataView(lfh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lfh.set(nameBytes, 30);
+
+        localChunks.push(lfh, dataBytes);
+
+        var cdh = new Uint8Array(46 + nameBytes.length);
+        var cv = new DataView(cdh.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        cdh.set(nameBytes, 46);
+
+        centralChunks.push(cdh);
+        offset += lfh.length + dataBytes.length;
+      });
+
+      var cdSize = centralChunks.reduce(function (s, b) { return s + b.length; }, 0);
+      var eocd = new Uint8Array(22);
+      var ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob(localChunks.concat(centralChunks, [eocd]), {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    },
+
+/* migrate 1957 - 1953
+   __    ______   _______   ________          __    ______   _______    ______  
+ _/  \  /      \ |       \ |        \       _/  \  /      \ |       \  /      \ 
+|   $$ |  $$$$$$\| $$$$$$$  \$$$$$$$$      |   $$ |  $$$$$$\| $$$$$$$ |  $$$$$$\
+ \$$$$ | $$__/ $$| $$____      /  $$        \$$$$ | $$__/ $$| $$____   \$$__| $$
+  | $$  \$$    $$| $$    \    /  $$          | $$  \$$    $$| $$    \   |     $$
+  | $$  _\$$$$$$$ \$$$$$$$\  /  $$           | $$  _\$$$$$$$ \$$$$$$$\ __\$$$$$\
+ _| $$_|  \__/ $$|  \__| $$ /  $$           _| $$_|  \__/ $$|  \__| $$|  \__| $$
+|   $$ \\$$    $$ \$$    $$|  $$           |   $$ \\$$    $$ \$$    $$ \$$    $$
+ \$$$$$$ \$$$$$$   \$$$$$$  \$$             \$$$$$$ \$$$$$$   \$$$$$$   \$$$$$$                                                                                                                         
+*/
 (function () {
   try {
     var k = 'kindergartenDB_v1';
