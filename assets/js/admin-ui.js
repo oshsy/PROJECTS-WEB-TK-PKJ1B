@@ -1,5 +1,41 @@
 (function () {
   const FA_PATHS = {
+    'fa-shapes': 'M12 2L4.5 9.5h15L12 2zm-8 11h7v7H4v-7zm13.5 0a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z',
+    'fa-arrow-up-right-from-square': 'M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z',
+    'fa-chart-pie': 'M11 2v9h9a9 9 0 1 1-9-9zm2 0a9 9 0 0 1 9 9h-9V2z',
+    'fa-school': 'M12 3L2 8l10 5 10-5-10-5zm-7 7.18V17l7 3.5 7-3.5v-6.82l-7 3.5-7-3.5z',
+    'fa-newspaper': 'M4 4h14v14a2 2 0 0 0 2 2H5a2 2 0 0 1-2-2V4h1zm15 4h2v10a2 2 0 0 1-2 2V8zM7 8v4h8V8H7zm0 6v2h8v-2H7z',
+    'fa-images': 'M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z',
+    'fa-photo-film': 'M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z',
+    'fa-chalkboard-user': 'M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm7-9h-5v2h5v5h2V5h-2z',
+    'fa-id-card': 'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM9 9a2 2 0 1 1-2 2 2 2 0 0 1 2-2zm4 7H5v-1c0-1.33 2.67-2 4-2s4 .67 4 2v1zm6-3h-5v-2h5v2zm0-3h-5V8h5v2z',
+    'fa-money-bill-transfer': 'M2 6h20v12H2V6zm10 3a3 3 0 1 0 3 3 3 3 0 0 0-3-3zM5 8v2h2V8H5zm12 6v2h2v-2h-2z',
+    'fa-user-shield': 'M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 5a2.5 2.5 0 1 1-2.5 2.5A2.5 2.5 0 0 1 12 7zm0 9c-2 0-4-.9-4-2v-.5c0-1.1 2-2 4-2s4 .9 4 2v.5c0 1.1-2 2-4 2z',
+    'fa-right-from-bracket': 'M16 13v-2H7V8l-5 4 5 4v-3h9zm4-9H10v2h10v12H10v2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z',
+    'fa-bars': 'M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z',
+    'fa-file-invoice-dollar': 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 15h-2v-1H9v-2h4v-1h-3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h1V8h2v1h2v2h-4v1h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-1v1z',
+    'fa-globe': 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm6.93 9h-3.11a15.3 15.3 0 0 0-1.15-5.02A8.03 8.03 0 0 1 18.93 11zM12 4.04c.83 1.2 1.48 2.53 1.91 4.96h-3.82c.43-2.43 1.08-3.76 1.91-4.96zM4.26 14A8.26 8.26 0 0 1 4 12a8.26 8.26 0 0 1 .26-2h3.38a16.5 16.5 0 0 0-.14 2 16.5 16.5 0 0 0 .14 2H4.26zm.81 2h3.11a15.3 15.3 0 0 0 1.15 5.02A8.03 8.03 0 0 1 5.07 16zm3.11-8H5.07a8.03 8.03 0 0 1 4.26-5.02A15.3 15.3 0 0 0 8.18 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-4.96h3.82c-.43 2.43-1.08 3.76-1.91 4.96zM14.34 14H9.66a14.7 14.7 0 0 1-.16-2 14.7 14.7 0 0 1 .16-2h4.68a14.7 14.7 0 0 1 .16 2 14.7 14.7 0 0 1-.16 2zm.33 5.02A15.3 15.3 0 0 0 15.82 14h3.11a8.03 8.03 0 0 1-4.26 5.02zM16.36 14a16.5 16.5 0 0 0 .14-2 16.5 16.5 0 0 0-.14-2h3.38a8.26 8.26 0 0 1 .26 2 8.26 8.26 0 0 1-.26 2h-3.38z',
+    'fa-clipboard-check': 'M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1-1 1 1 1 0 0 1 1-1zm-1.5 14l-3.5-3.5 1.41-1.41L10.5 14.17l5.09-5.09L17 10.5 10.5 17z',
+    'fa-user-graduate': 'M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18V16l7 3.82 7-3.82v-3.82L12 16l-7-3.82z',
+    'fa-circle-info': 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+    'fa-wand-magic-sparkles': 'M7.5 5.6L10 7 8.6 4.5 10 2 7.5 3.4 5 2l1.4 2.5L5 7l2.5-1.4zm12 9.8L17 14l1.4 2.5L17 19l2.5-1.4L22 19l-1.4-2.5L22 14l-2.5 1.4zM22 2l-2.5 1.4L17 2l1.4 2.5L17 7l2.5-1.4L22 7l-1.4-2.5L22 2zM13.34 12.78l2.44 2.44-8.48 8.48-2.44-2.44 8.48-8.48z',
+    'fa-user-tie': 'M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+    'fa-camera': 'M9 3L7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 5-5 5 5 0 0 1-5 5zm0-8a3 3 0 1 0 3 3 3 3 0 0 0-3-3z',
+    'fa-bullseye': 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm0-14a6 6 0 1 0 6 6 6 6 0 0 0-6-6zm0 10a4 4 0 1 1 4-4 4 4 0 0 1-4 4zm0-6a2 2 0 1 0 2 2 2 2 0 0 0-2-2z',
+    'fa-list-check': 'M14 10H2v2h12v-2zm0-4H2v2h12V6zM2 16h8v-2H2v2zm19.5-4.5L23 13l-6.99 7-4.51-4.5L13 14l3.01 3 5.49-5.5z',
+    'fa-location-dot': 'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z',
+    'fa-share-nodes': 'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 1 0 0 6c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z',
+    'fa-instagram': 'M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1-1.25 1.25 1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 1 1-5 5 5 5 0 0 1 5-5zm0 2a3 3 0 1 0 3 3 3 3 0 0 0-3-3z',
+    'fa-facebook': 'M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z',
+    'fa-youtube': 'M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.75 15.02V8.98L15.5 12l-5.75 3.02z',
+    'fa-floppy-disk': 'M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm3-10H5V5h10v4z',
+    'fa-magnifying-glass': 'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+    'fa-cloud-arrow-up': 'M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z',
+    'fa-user-plus': 'M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+    'fa-rotate': 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+    'fa-rotate-left': 'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
+    'fa-print': 'M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z',
+    'fa-file-excel': 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1.8 18H14l-2-3.4-2 3.4H8.2l2.9-4.5L8.4 11h1.8l1.8 3.1 1.8-3.1h1.8l-2.7 4.5 2.9 4.5zM13 9V3.5L18.5 9H13z',
     'fa-pen': 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
     'fa-pen-to-square': 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
     'fa-trash': 'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
@@ -19,9 +55,9 @@
     'fa-calendar-days': 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10z'
   };
 
-  function convertIconsIn(container) {
-    if (!container) return;
-    const icons = container.querySelectorAll('i[class*="fa-"]');
+  function convertIconsIn(root) {
+    if (!root) return;
+    const icons = root.querySelectorAll('i[class*="fa-"]');
     for (let i = 0; i < icons.length; i++) {
       const el = icons[i];
       if (el.dataset.svgDone) continue;
@@ -43,7 +79,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    const dynamicTargets = [
+    // 1. Konversi ikon statis yang ada di HTML sekali saat load
+    convertIconsIn(document);
+
+    // 2. Pantau khusus container daftar/tabel dinamis yang diisi oleh admin.js
+    const dynamicIds = [
       'overview-recent-ppdb-body',
       'overview-recent-articles',
       'profile-missions-container',
@@ -55,14 +95,13 @@
       'toast-container'
     ];
 
-    dynamicTargets.forEach(function (id) {
-      const target = document.getElementById(id);
-      if (!target) return;
-      convertIconsIn(target);
-      const obs = new MutationObserver(function () {
-        convertIconsIn(target);
-      });
-      obs.observe(target, { childList: true });
+    dynamicIds.forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      convertIconsIn(el);
+      new MutationObserver(function () {
+        convertIconsIn(el);
+      }).observe(el, { childList: true });
     });
   });
 })();
