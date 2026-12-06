@@ -261,11 +261,52 @@
     },
     updatePPDBStatus: function (id, status, notes) { var r = find(load().ppdb, id); if (r) { r.status = status; r.notes = notes; save(); } },
     deletePPDB: function (id) { remove(load().ppdb, id); },
+
+    /* FIX BUG CVS */
     exportPPDBToCSV: function () {
-      var l = load().ppdb; if (!l.length) return '';
-      var cols = ['id', 'registerDate', 'childName', 'nickname', 'gender', 'birthPlace', 'birthDate', 'childNik', 'programClass', 'parentName', 'parentJob', 'parentPhone', 'address', 'paymentScheme', 'dpAmount', 'dpSender', 'pelunasanAmount', 'pelunasanSender', 'formCompleted', 'status', 'notes'];
-      var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
-      return [cols.join(',')].concat(l.map(function (r) { return cols.map(function (c) { return q(r[c]); }).join(','); })).join('\n');
+      var l = load().ppdb;
+      if (!l.length) return '';
+
+      var headers = [
+        'No. Registrasi', 'Tanggal Daftar', 'Nama Lengkap Anak', 'Nama Panggilan',
+        'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'NIK Anak',
+        'Program / Jenjang', 'Nama Orang Tua', 'Pekerjaan Orang Tua', 'No. WhatsApp',
+        'Alamat Domisili', 'Skema Bayar', 'Nominal DP/Awal', 'Pengirim DP/Awal',
+        'Nominal Pelunasan', 'Pengirim Pelunasan', 'Status Biodata', 'Status Verifikasi', 'Catatan Panitia'
+      ];
+
+      var cols = [
+        'id', 'registerDate', 'childName', 'nickname',
+        'gender', 'birthPlace', 'birthDate', 'childNik',
+        'programClass', 'parentName', 'parentJob', 'parentPhone',
+        'address', 'paymentScheme', 'dpAmount', 'dpSender',
+        'pelunasanAmount', 'pelunasanSender', 'formCompleted', 'status', 'notes'
+      ];
+
+      var textCols = { childNik: true, parentPhone: true };
+
+      var formatVal = function (v, col) {
+        if (col === 'formCompleted') return v ? 'Lengkap' : 'Belum Lengkap';
+        if (col === 'paymentScheme') {
+          var s = String(v || '').toLowerCase();
+          if (s === 'dp') return 'Uang Muka (DP)';
+          if (s === 'lunas') return 'Lunas';
+        }
+        return v == null ? '' : String(v);
+      };
+
+      var q = function (v, col) {
+        var val = formatVal(v, col).replace(/\r?\n/g, ' ').replace(/"/g, '""').trim();
+        if (textCols[col] && val) return '="' + val + '"';
+        return '"' + val + '"';
+      };
+
+      var headerRow = headers.map(function (h) { return '"' + h + '"'; }).join(';');
+      var dataRows = l.map(function (r) {
+        return cols.map(function (c) { return q(r[c], c); }).join(';');
+      });
+
+      return '\uFEFF' + [headerRow].concat(dataRows).join('\r\n');
     },
 
     getSections: function () { return load().sections.slice().sort(function (a, b) { return a.order - b.order; }); },
@@ -283,6 +324,9 @@
     resetToDefaults: function () { cache = seed(); save(); cache = null; }
   };
 })();
+
+
+
 // migrate_1957_to_1953
 (function () {
   try {
@@ -299,7 +343,6 @@
 // ============================================================================
 // INFO UNTUK BACK END - SLOT INTEGRASI REST API MYSQL
 // ----------------------------------------------------------------------------
-// 1. Seluruh integrasi Google Apps Script sudah dihapus sesuai permintaan Back End.
 // 2. Saat ini seluruh data disimpan bersih di localStorage ('kindergartenDB_v1').
 // 3. Untuk menyambungkan ke database MySQL:
 //    - Isi variabel BACKEND_API_URL di bawah dengan URL endpoint API MySQL kalian.
@@ -311,8 +354,9 @@
   if (window.__BA_BACKEND_BRIDGE__) return;
   window.__BA_BACKEND_BRIDGE__ = true;
 
-  // [BACK END] Isi URL endpoint API MySQL kalian di sini (misal: 'https://domain.com/api/index.php')
-  var BACKEND_API_URL = '';
+  // [BACK END] Isi URL endpoint API MySQL di sini (misal: 'https://domain.com/api/index.php')
+  var BACKEND_API_URL = ''; /* ISI */
+  
   var DB_KEY = 'kindergartenDB_v1';
 
   window.BA_BACKEND_API_URL = BACKEND_API_URL;
@@ -340,7 +384,7 @@
     var snapshot = readLocal();
     if (!snapshot) return;
 
-    // [BACK END] Sesuaikan payload/header fetch di bawah ini dengan API MySQL kalian:
+    // [BACK END] Sesuaikan payload/header fetch di bawah ini dengan API MySQL kalian: hapus komwn /* jika udah ready
     /*
     fetch(BACKEND_API_URL, {
       method: 'POST',
