@@ -2,11 +2,6 @@
 <!--
 ============================================================================
 PORTAL PENDAFTARAN & PEMBAYARAN PPDB ONLINE - BA 'AISYIYAH PACITAN
-----------------------------------------------------------------------------
-1. Integrasi Google Apps Script sudah dihapus atas permintaan tim Back End.
-2. Secara default portal berjalan bersih menggunakan KindergartenDB (localStorage).
-3. Tim Back End dapat menyambungkan endpoint MySQL di blok script bagian bawah
-   (variabel BACKEND_PPDB_URL) tanpa mengubah struktur HTML/CSS form ini.
 ============================================================================
 -->
 <html lang="id">
@@ -628,8 +623,7 @@ PORTAL PENDAFTARAN & PEMBAYARAN PPDB ONLINE - BA 'AISYIYAH PACITAN
           </div>
         </div>
       </div>
-      </div>
-
+       
       <!-- Kartu Berhasil Daftar -->
       <div class="p-card hidden" id="reg-success-wrap">
         <div class="badge-pill badge-teal">PENDAFTARAN BERHASIL TERKIRIM</div>
@@ -1465,22 +1459,6 @@ PORTAL PENDAFTARAN & PEMBAYARAN PPDB ONLINE - BA 'AISYIYAH PACITAN
       KindergartenDB.mergeRawState(e.data.raw);
     }
   });
-</script>
-<script>
-// ============================================================================
-// INFO UNTUK BACK END - SLOT API MYSQL UNTUK FORM PPDB ONLINE
-// ----------------------------------------------------------------------------
-// Selama BACKEND_PPDB_URL dikosongkan (''), seluruh proses daftar, cek status,
-// upload ulang bukti, biodata, & pelunasan berjalan lewat KindergartenDB lokal.
-// Jika API MySQL sudah siap, isi BACKEND_PPDB_URL dan hubungkan handler-nya di sini.
-// ============================================================================
-(function () {
-  var BACKEND_PPDB_URL = '';
-  window.BA_BACKEND_PPDB_URL = BACKEND_PPDB_URL;
-  if (!BACKEND_PPDB_URL) return;
-
-  // [BACK END] Tambahkan wrapper fetch() ke API MySQL kalian di sini jika diperlukan.
-})();
 </script>
 </body>
 </html>
