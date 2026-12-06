@@ -1220,27 +1220,38 @@ function confirmDeletePPDB(id, childName) {
 }
 
 
-/* FIX CVS BUG FRONT END 3*/
+/* FIX CVS BUG
+
+  ______   __     __   ______  
+ /      \ |  \   |  \ /      \ 
+|  $$$$$$\| $$   | $$|  $$$$$$\
+| $$   \$$| $$   | $$| $$___\$$
+| $$       \$$\ /  $$ \$$    \ 
+| $$   __   \$$\  $$  _\$$$$$$\
+| $$__/  \   \$$ $$  |  \__| $$
+ \$$    $$    \$$$    \$$    $$
+  \$$$$$$      \$      \$$$$$$                        
+                               
+                               
+*/
 
 function exportPPDBData() {
-  const csvData = KindergartenDB.exportPPDBToCSV();
-  if (!csvData) {
+  const xlsxBlob = KindergartenDB.exportPPDBToXLSX ? KindergartenDB.exportPPDBToXLSX() : null;
+  if (!xlsxBlob) {
     showToast('Belum ada data pendaftar untuk diekspor.', 'warning');
     return;
   }
 
-  const content = csvData.startsWith('\uFEFF') ? csvData : '\uFEFF' + csvData;
-  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(xlsxBlob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `DATA_PPDB_BA_AISYIYAH_PACITAN_${new Date().toISOString().split('T')[0]}.csv`;
+  link.download = `DATA_PPDB_BA_AISYIYAH_PACITAN_${new Date().toISOString().split('T')[0]}.xlsx`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-  showToast('Data PPDB berhasil diekspor ke format CSV / Excel!', 'success');
+  showToast('Data PPDB berhasil diekspor ke file Excel (.xlsx)!', 'success');
 }
 
 function printPPDBData() {
