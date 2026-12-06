@@ -1,126 +1,136 @@
 # Website TK Bustanul Athfal 'Aisyiyah Pacitan
 
-Isi folder:
-├── index.html                  ◀── File Utama (Halaman Beranda)
+Portal informasi sekolah, pendaftaran peserta didik baru (PPDB) online, dan dashboard manajemen konten untuk **Bustanul Athfal 'Aisyiyah Pacitan** (berdiri sejak 1953).
+
+## Struktur Folder & File
+
+```text
+PROJECTS-WEB-TK-PKJ1B/
+├── index.html                        ◀── Halaman Utama (Beranda Publik)
+├── ppdb_form.html                    ◀── Portal Pendaftaran, Pembayaran & Cek Status PPDB
+├── admin.html                        ◀── Dashboard Admin (CRUD Konten & Verifikasi PPDB)
+├── README.md                         ◀── Dokumentasi Struktur & Panduan Proyek
 │
-├── [FILE TERHUBUNG DI ROOT]
-│   ├── ppdb_form.html          ◀── Link tombol "Daftar PPDB" & "LINK PENDAFTARAN"
-│   ├── admin.html              ◀── Tujuan redirect login (#login-admin via admin-access.js)
-│   ├── style.css               ◀── Stylesheet utama
-│   ├── extras.css              ◀── Stylesheet intro screen & komponen tambahan
-│   ├── script.js               ◀── Logika intro, menu mobile, slider, lightbox & form WA
-│   └── admin-access.js?v=3     ◀── Gerbang login admin (#login-admin)
+├── [STYLESHEET, SCRIPT & GERBANG AKSES DI ROOT]
+│   ├── style.css                     ◀── Stylesheet utama halaman beranda
+│   ├── extras.css                    ◀── Stylesheet intro screen, modal & komponen tambahan
+│   ├── script.js                     ◀── Logika intro, menu mobile, slider, lightbox & form WA
+│   └── admin-access.js               ◀── Gerbang autentikasi sesi login admin (#login-admin)
 │
 ├── assets/
 │   ├── css/
-│   │   └── fonts.css           ◀── Definisi font lokal
-│   ├── fonts/                  ◀── File font lokal (Fredoka & Plus Jakarta Sans)
+│   │   ├── fonts.css                 ◀── Definisi @font-face lokal (offline-ready)
+│   │   ├── ppdb_form.css             ◀── Stylesheet khusus halaman ppdb_form.html
+│   │   └── admin.css                 ◀── Stylesheet khusus halaman admin.html
+│   ├── fonts/                        ◀── File font lokal (Fredoka & Plus Jakarta Sans)
 │   └── js/
-│       ├── db.js?v=3           ◀── Pusat penyimpanan data (KindergartenDB / localStorage)
-│       └── site-render.js      ◀── Render data dari db.js ke tampilan index.html
+│       ├── db.js                     ◀── Pusat data (KindergartenDB / localStorage & API MySQL)
+│       ├── site-render.js            ◀── Render dinamis data db.js ke index.html
+│       ├── ppdb_form.js              ◀── Logika kalkulator biaya, upload bukti & portal PPDB
+│       ├── admin.js                  ◀── Logika CRUD dashboard, live sync & ekspor Excel (.xlsx)
+│       └── admin-ui.js               ◀── Konversi class ikon (fa-*) menjadi SVG offline
 │
 └── images/
-    ├── logo.png                ◀── Favicon, intro screen, navbar & footer
-    ├── slide1.jpeg             ◀── Hero slideshow 1 (juga fallback thumbnail pengumuman)
-    ├── slide2.jpeg             ◀── Hero slideshow 2
-    ├── slide3.jpeg             ◀── Hero slideshow 3
-    ├── slide4.jpeg             ◀── Hero slideshow 4
-    ├── kepala-sekolah.jpg      ◀── Foto sambutan Kepala Sekolah
-    ├── anak-prestasi.png       ◀── Foto bagian rangkaian prestasi
-    ├── guru-1.jpg .. guru-12.jpg     ◀── Foto kartu profil Guru & Staf (1 sampai 12)
-    └── galeri-1.jpg .. galeri-6.jpg  ◀── Foto grid Galeri Kegiatan (1 sampai 6)
+    ├── logo.png                      ◀── Favicon, intro screen, navbar, footer & kuitansi PPDB
+    ├── slide1.jpeg .. slide4.jpeg    ◀── Hero slideshow beranda (slide1 juga fallback berita)
+    ├── kepala-sekolah.jpg            ◀── Foto sambutan Kepala Sekolah
+    ├── anak-prestasi.png             ◀── Foto bagian rangkaian prestasi
+    ├── guru-1.jpg .. guru-12.jpg     ◀── Foto profil Guru & Staf (1 sampai 12)
+    └── galeri-1.jpg .. galeri-6.jpg  ◀── Foto dokumentasi Galeri Kegiatan (1 sampai 6)
+```
 
-│── admin.html
+---
+
+## Arsitektur Halaman & Alur Data
+
+### 1. `index.html` (Halaman Utama)
+```text
+index.html
+├── <head> ──▶ assets/css/fonts.css, style.css, extras.css
+├── Konten ──▶ Hero Slideshow, Profil & Sambutan, Program, Galeri, Guru, Berita, Kontak
+└── <script>
+    ├── assets/js/db.js ──────────▶ Memuat data awal & sinkronisasi localStorage
+    ├── assets/js/site-render.js ─▶ Mengisi profil, berita, galeri & guru ke DOM
+    ├── script.js ────────────────▶ Interaksi UI (intro, slider, lightbox, navigasi)
+    └── admin-access.js ──────────▶ Membuka modal login saat URL diakses dengan #login-admin
+```
+
+### 2. `ppdb_form.html` (Portal PPDB Online)
+```text
+ppdb_form.html
+├── <head> ──▶ assets/css/fonts.css, style.css, extras.css, assets/css/ppdb_form.css
+├── Tab 1 (#view-reg) ────▶ Form Pendaftaran Awal, Pilihan DP/Lunas, Rekening BSI & BRI, Upload Bukti
+├── Tab 2 (#view-portal) ─▶ Cek Status Live Sync, Form Biodata Anak, Pelunasan & Cetak Kuitansi
+└── <script>
+    ├── assets/js/db.js ──────────▶ Menyimpan pendaftar baru & membaca pengaturan rekening/biaya
+    └── assets/js/ppdb_form.js ───▶ Kompresi foto struk, kalkulator biaya & sinkronisasi status
+```
+
+### 3. `admin.html` (Dashboard Admin)
+```text
+admin.html
 ├── [1] GERBANG AKSES (<head>)
-│   └── admin-access.js?v=3
+│   └── admin-access.js
 │       ├── Sesi Valid   ──▶ Lanjut muat dashboard admin.html
-│       └── Sesi Invalid ──▶ Redirect ke index.html#login-admin
+│       └── Sesi Invalid ──▶ Redirect otomatis ke index.html#login-admin
 │
 ├── [2] ASET, FONT & IKON
 │   ├── assets/css/fonts.css ──▶ assets/fonts/ (Fredoka & Plus Jakarta Sans)
 │   ├── assets/css/admin.css
-│   ├── assets/js/admin-ui.js ──▶ Ubah class ikon (fa-*) jadi SVG offline
-│   └── images/
-│       ├── logo.png (Favicon & fallback gambar)
-│       ├── kepala-sekolah.jpg
-│       ├── galeri-1.jpg
-│       └── guru-1.jpg
+│   └── assets/js/admin-ui.js ──▶ Render ikon SVG lokal tanpa ketergantungan CDN
 │
-├── [3] CABANG MENU TAB & MODAL INTERNAL
-│   ├── #overview ─────────▶ Ringkasan statistik & tabel PPDB terbaru
-│   ├── #profile ──────────▶ Identitas, Hero, Sambutan Kepsek, Visi-Misi, Kontak, Sosmed
-│   ├── #articles ─────────▶ Kelola Berita & Pengumuman
-│   │   └── #article-modal ──────▶ Form Tambah / Edit Berita
-│   ├── #gallery ──────────▶ Kelola Galeri & Kegiatan
-│   │   ├── #gallery-modal ──────▶ Form Unggah / Edit Foto
-│   │   └── #image-lightbox-modal ▶ Zoom Preview Foto
-│   ├── #teachers ─────────▶ Kelola Guru & Staf
-│   │   └── #teacher-modal ──────▶ Form Tambah / Edit Guru
-│   ├── #ppdb ─────────────▶ Data Pendaftar PPDB, Cetak, Ekspor CSV
-│   │   └── #ppdb-detail-modal ──▶ Detail Anak, Cek Bukti DP/Pelunasan & Verifikasi
-│   │       └── #image-lightbox-modal ▶ Zoom Foto Bukti Transfer
-│   └── #payment-settings ─▶ Rekening BSI & BRI, WA Panitia, Rincian Biaya & DP
+├── [3] MENU TAB & MODAL INTERNAL
+│   ├── #overview ─────────▶ Ringkasan statistik & daftar pendaftar PPDB terbaru
+│   ├── #profile ──────────▶ Identitas sekolah, Sambutan Kepsek, Visi-Misi, Kontak & Sosmed
+│   ├── #articles ─────────▶ Kelola Berita & Pengumuman (#article-modal)
+│   ├── #gallery ──────────▶ Kelola Galeri & Kegiatan (#gallery-modal & #image-lightbox-modal)
+│   ├── #teachers ─────────▶ Kelola Guru & Staf (#teacher-modal)
+│   ├── #ppdb ─────────────▶ Data Pendaftar PPDB, Cetak, Ekspor Excel (.xlsx) & Verifikasi (#ppdb-detail-modal)
+│   └── #payment-settings ─▶ Pengaturan Rekening BSI & BRI, WA Panitia, Rincian Biaya & Minimal DP
 │
-├── [4] NAVIGASI KELUAR (Link & Tombol)
-│   ├── index.html ─────────────▶ Tombol "Lihat Website Utama" & "Buka Website"
-│   ├── index.html#login-admin ─▶ Tombol Logout (Footer Sidebar)
-│   └── ppdb_form.html ─────────▶ Tombol "Portal PPDB" (Header)
-│
-└── [5] ALUR DATA & STATE (Front-End Storage / Siap Integrasi Back-End)
-    └── assets/js/admin.js ◀──▶ assets/js/db.js?v=3 (KindergartenDB / localStorage)
+└── [4] ALUR DATA & STATE
+    └── assets/js/admin.js ◀──▶ assets/js/db.js (KindergartenDB / localStorage)
                                 ├── Perubahan #profile, #articles, #gallery, #teachers ────▶ index.html
-                                └── Perubahan #payment-settings, Server ON/OFF, Status #ppdb ─▶ ppdb_form.html
-                                
+                                └── Perubahan #payment-settings & Status verifikasi #ppdb ─▶ ppdb_form.html
+```
 
-## Menjalankan
-Buka `index.html` dengan klik dua kali (Chrome/Edge/Firefox). Tidak perlu server atau internet
-(kecuali font Nunito dan peta Google Maps).
+---
 
-## Menguji intro logo
-- Tambahkan `?intro=1` di alamat: `index.html?intro=1` (selalu tampil).
-- Atau buka Console (F12) lalu ketik `resetIntro()`.
-- Atau tutup tab lalu buka lagi (sessionStorage kembali kosong).
-- Klik layar / tombol "Lewati" / tekan Esc untuk melewati intro.
-- Durasi: ubah `HOLD` (lama tampil, 1900 ms) dan `SLIDE` (transisi keluar, 1100 ms; samakan dengan `1s` pada `.intro` di style.css) di `script.js`.
+## Menjalankan Proyek
+1. **Lokal (Disarankan pakai Live Server / HTTP Server lokal):**
+   Jalankan melalui VS Code **Live Server** atau server lokal (`http://localhost:...`) agar `index.html`, `ppdb_form.html`, dan `admin.html` berbagi origin `localStorage` yang sama untuk sinkronisasi otomatis antar-tab.
+2. **Langsung via File:**
+   Buka `index.html` di browser modern (Chrome/Edge/Firefox). Seluruh font, CSS, dan ikon berjalan 100% offline (kecuali embed peta Google Maps dan tautan WhatsApp).
 
-## Mengganti logo
-Timpa `images/logo.png` (PNG transparan, rasio hampir persegi). Dipakai di intro, header, dan favicon.
+> **Catatan Cache Browser:** Jika melakukan pembaruan file JavaScript di GitHub Pages atau server, tekan **`Ctrl + F5`** atau tambahkan parameter versi pada tag `<script>` (contoh: `assets/js/db.js?v=4`).
 
-## Foto hero & galeri
-Taruh foto di folder `images/` dengan nama persis:
-- `hero.jpg`
-- `galeri-1.jpg` ... `galeri-6.jpg`
-Foto otomatis menggantikan placeholder. Jika file tidak ada, placeholder ikon tetap tampil.
+---
 
-## Mengganti ikon
-Semua ikon ada di sprite SVG di bagian atas `index.html` (`<symbol id="i-nama">`).
-Pakai di mana saja: `<svg class="i"><use href="#i-nama"/></svg>`.
-Untuk ikon baru, salin path SVG dari https://lucide.dev (ukuran 24x24) ke dalam `<symbol>` baru.
-Warna ikon diatur di style.css (`.blue .ico`, `.mint .ico`, dst).
+## Panduan Kustomisasi Cepat
 
-## Mengganti data guru dan staf
+### Akses Login Admin
+* Buka `index.html#login-admin` (atau klik tautan akses admin di footer) untuk masuk ke `admin.html`.
+* Gunakan tombol **Logout** di bagian bawah sidebar `admin.html` untuk mengakhiri sesi.
 
-1. **Letak blok HTML:**
-   Buka file `index.html` dan cari bagian bertanda `<!-- SECTION: PROFIL GURU & STAF -->` di dalam `<section id="guru" class="sec">`.
+### Menguji Intro Logo
+* Tambahkan parameter `?intro=1` pada alamat (`index.html?intro=1`) untuk menampilkan ulang layar intro.
+* Atau buka Console browser (`F12`) lalu jalankan `resetIntro()`.
+* Klik layar, tombol **Lewati**, atau tekan `Esc` untuk melewati animasi intro.
+* Durasi diatur melalui variabel `HOLD` (`1900` ms) dan `SLIDE` (`1100` ms) di `script.js`.
 
-2. **Mengganti nama dan jabatan:**
-   Pada setiap kartu `<article class="guru-card">`:
-   - Ganti teks pada `<h3 class="guru-nama">[Nama Guru 1]</h3>` dengan nama lengkap guru atau staf.
-   - Ganti teks pada `<span class="guru-jabatan">Guru Kelas A</span>` dengan jabatan yang sesuai (contoh: *Guru Kelas A*, *Guru Kelas B*, *Guru Pendamping*, *Staf Tata Usaha*, *Penjaga Sekolah*).
-   - Perbarui juga teks atribut `alt` pada `<img>`, misalnya: `alt="Foto Ibu Fulanah, Guru Kelas A"`.
+### Mengganti Logo, Slideshow & Galeri
+* **Logo:** Timpa `images/logo.png` (PNG transparan rasio 1:1).
+* **Hero Slideshow:** Ganti file `images/slide1.jpeg` sampai `images/slide4.jpeg`.
+* **Galeri Kegiatan:** Ganti file `images/galeri-1.jpg` sampai `images/galeri-6.jpg`, atau unggah langsung melalui tab **Galeri** di `admin.html`.
 
-3. **Nama file foto di folder `images/`:**
-   Simpan file foto guru di dalam folder `images/` dengan nama berurutan:
-   - `guru-1.jpg` (kartu 1)
-   - `guru-2.jpg` (kartu 2)
-   - `guru-3.jpg` sampai `guru-8.jpg` (dan seterusnya).
-   *Catatan:* Jika file foto belum ada atau gagal dimuat, kartu otomatis menampilkan placeholder siluet pengguna dengan warna lembut yang serasi tanpa ikon gambar rusak.
+### Mengganti Data & Foto Guru
+* **Via Dashboard Admin (Disarankan):** Masuk ke `admin.html` → tab **Guru & Staf** untuk menambah, mengubah jabatan, pendidikan, kutipan, atau mengunggah foto baru secara langsung.
+* **Via File Statis:** Simpan foto potret rasio **4:5** (wajah di posisi *center top*) di folder `images/` dengan nama `guru-1.jpg` sampai `guru-12.jpg` sebagai aset default bawaan.
 
-4. **Saran foto:**
-   - Gunakan foto berorientasi potret dengan rasio **4:5** (misalnya 400x500 piksel atau 800x1000 piksel).
-   - Pastikan wajah berada di **tengah atas** (*center top*) agar tampil proporsional di dalam bingkai lengkung kubah (*arch*).
+### Mengganti Ikon
+* Ikon halaman publik didefinisikan di sprite SVG bagian atas `index.html` (`<symbol id="i-nama">`) dan dipanggil dengan `<svg class="i"><use href="#i-nama"/></svg>`.
+* Ikon dashboard admin dipetakan otomatis oleh `assets/js/admin-ui.js`.
 
-5. **Menambah atau menghapus kartu:**
-   - **Menambah:** Salin satu blok `<article class="guru-card">...</article>` di dalam `<div class="guru-grid">`, lalu sesuaikan nomor foto (misal: `guru-9.jpg`), nama, dan jabatan. Warna border (tosca, oranye, kuning) akan otomatis bergantian secara selang-seling melalui CSS.
-   - **Menghapus:** Cukup hapus blok `<article class="guru-card">...</article>` yang tidak diinginkan.
-
+### Integrasi Back-End (MySQL / REST API)
+* Seluruh operasi baca/tulis data melewati `window.KindergartenDB` di `assets/js/db.js` dan memicu event `kindergarten_db_updated`.
+* Untuk menghubungkan ke server Back-End, cukup atur endpoint API pada `window.BA_BACKEND_API_URL` di `assets/js/db.js` tanpa perlu mengubah file HTML maupun logika UI.
