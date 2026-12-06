@@ -2,6 +2,17 @@
 
 Portal informasi sekolah, pendaftaran peserta didik baru (PPDB) online, dan dashboard manajemen konten untuk **Bustanul Athfal 'Aisyiyah Pacitan** (berdiri sejak 1953).
 
+## Link Live (GitHub Pages)
+
+| Halaman | URL | Keterangan |
+| :--- | :--- | :--- |
+| **Beranda Publik** | [https://oshsy.github.io/PROJECTS-WEB-TK-PKJ1B/index.html](https://oshsy.github.io/PROJECTS-WEB-TK-PKJ1B/index.html) | Profil sekolah, program, galeri, guru & berita |
+| **Portal PPDB Online** | [https://oshsy.github.io/PROJECTS-WEB-TK-PKJ1B/ppdb_form.html](https://oshsy.github.io/PROJECTS-WEB-TK-PKJ1B/ppdb_form.html) | Pendaftaran, transfer BSI/BRI, cek status & kuitansi |
+| **Dashboard Admin** | [https://oshsy.github.io/PROJECTS-WEB-TK-PKJ1B/admin.html](https://oshsy.github.io/PROJECTS-WEB-TK-PKJ1B/admin.html) | Kelola konten website & verifikasi pembayaran PPDB |
+| **Login Admin** | [https://oshsy.github.io/PROJECTS-WEB-TK-PKJ1B/index.html#login-admin](https://oshsy.github.io/PROJECTS-WEB-TK-PKJ1B/index.html#login-admin) | Gerbang masuk sebelum mengakses `admin.html` |
+
+---
+
 ## Struktur Folder & File
 
 ```text
@@ -24,10 +35,10 @@ PROJECTS-WEB-TK-PKJ1B/
 │   │   └── admin.css                 ◀── Stylesheet khusus halaman admin.html
 │   ├── fonts/                        ◀── File font lokal (Fredoka & Plus Jakarta Sans)
 │   └── js/
-│       ├── db.js                     ◀── Pusat data (KindergartenDB / localStorage & API MySQL)
+│       ├── db.js                     ◀── Pusat data (KindergartenDB / localStorage & siap API MySQL)
 │       ├── site-render.js            ◀── Render dinamis data db.js ke index.html
-│       ├── ppdb_form.js              ◀── Logika kalkulator biaya, upload bukti & portal PPDB
-│       ├── admin.js                  ◀── Logika CRUD dashboard, live sync & ekspor Excel (.xlsx)
+│       ├── ppdb_form.js              ◀── Logika kalkulator biaya, kompresi bukti & portal PPDB
+│       ├── admin.js                  ◀── Logika CRUD dashboard, live sync & ekspor CSV
 │       └── admin-ui.js               ◀── Konversi class ikon (fa-*) menjadi SVG offline
 │
 └── images/
@@ -49,7 +60,7 @@ index.html
 ├── <head> ──▶ assets/css/fonts.css, style.css, extras.css
 ├── Konten ──▶ Hero Slideshow, Profil & Sambutan, Program, Galeri, Guru, Berita, Kontak
 └── <script>
-    ├── assets/js/db.js ──────────▶ Memuat data awal & sinkronisasi localStorage
+    ├── assets/js/db.js ──────────▶ Memuat data default & sinkronisasi localStorage
     ├── assets/js/site-render.js ─▶ Mengisi profil, berita, galeri & guru ke DOM
     ├── script.js ────────────────▶ Interaksi UI (intro, slider, lightbox, navigasi)
     └── admin-access.js ──────────▶ Membuka modal login saat URL diakses dengan #login-admin
@@ -80,57 +91,60 @@ admin.html
 │   └── assets/js/admin-ui.js ──▶ Render ikon SVG lokal tanpa ketergantungan CDN
 │
 ├── [3] MENU TAB & MODAL INTERNAL
-│   ├── #overview ─────────▶ Ringkasan statistik & daftar pendaftar PPDB terbaru
-│   ├── #profile ──────────▶ Identitas sekolah, Sambutan Kepsek, Visi-Misi, Kontak & Sosmed
+│   ├── #overview ─────────▶ Ringkasan statistik, toggle Server ON/OFF & PPDB terbaru
+│   ├── #profile ──────────▶ Identitas sekolah, Hero, Sambutan Kepsek, Visi-Misi, Kontak & Sosmed
 │   ├── #articles ─────────▶ Kelola Berita & Pengumuman (#article-modal)
 │   ├── #gallery ──────────▶ Kelola Galeri & Kegiatan (#gallery-modal & #image-lightbox-modal)
 │   ├── #teachers ─────────▶ Kelola Guru & Staf (#teacher-modal)
-│   ├── #ppdb ─────────────▶ Data Pendaftar PPDB, Cetak, Ekspor Excel (.xlsx) & Verifikasi (#ppdb-detail-modal)
+│   ├── #ppdb ─────────────▶ Data Pendaftar PPDB, Cetak, Ekspor CSV & Verifikasi (#ppdb-detail-modal)
 │   └── #payment-settings ─▶ Pengaturan Rekening BSI & BRI, WA Panitia, Rincian Biaya & Minimal DP
 │
 └── [4] ALUR DATA & STATE
     └── assets/js/admin.js ◀──▶ assets/js/db.js (KindergartenDB / localStorage)
-                                ├── Perubahan #profile, #articles, #gallery, #teachers ────▶ index.html
-                                └── Perubahan #payment-settings & Status verifikasi #ppdb ─▶ ppdb_form.html
+                                ├── Perubahan #profile, #articles, #gallery, #teachers ────────▶ index.html
+                                └── Perubahan #payment-settings, Server ON/OFF & Status #ppdb ─▶ ppdb_form.html
 ```
 
 ---
 
-## Menjalankan Proyek
-1. **Lokal (Disarankan pakai Live Server / HTTP Server lokal):**
-   Jalankan melalui VS Code **Live Server** atau server lokal (`http://localhost:...`) agar `index.html`, `ppdb_form.html`, dan `admin.html` berbagi origin `localStorage` yang sama untuk sinkronisasi otomatis antar-tab.
-2. **Langsung via File:**
-   Buka `index.html` di browser modern (Chrome/Edge/Firefox). Seluruh font, CSS, dan ikon berjalan 100% offline (kecuali embed peta Google Maps dan tautan WhatsApp).
+## Cara Menjalankan
 
-> **Catatan Cache Browser:** Jika melakukan pembaruan file JavaScript di GitHub Pages atau server, tekan **`Ctrl + F5`** atau tambahkan parameter versi pada tag `<script>` (contoh: `assets/js/db.js?v=4`).
+1. **Online via GitHub Pages:**
+   Buka langsung tautan pada tabel **Link Live** di atas. Seluruh font, CSS, dan ikon dimuat mandiri dari folder `assets/` tanpa ketergantungan CDN eksternal (kecuali embed Google Maps dan tautan WhatsApp).
+2. **Lokal (VS Code Live Server / HTTP Server):**
+   Jalankan melalui **Live Server** atau klik dua kali `index.html`. Gunakan origin yang sama antar-tab agar fitur *Live Sync* antara `ppdb_form.html` dan `admin.html` berjalan real-time.
+
+> **Catatan Penyimpanan & Cache:**
+> - Selama berjalan sebagai web statis di GitHub Pages, seluruh data disimpan di `localStorage` browser perangkat masing-masing (satu origin `[https://oshsy.github.io](https://oshsy.github.io)`).
+> - Jika melakukan update file `.js` di GitHub, tekan **`Ctrl + F5`** atau naikkan parameter versi pada tag `<script>` (misalnya `?v=4`) agar browser tidak memakai cache lama.
 
 ---
 
 ## Panduan Kustomisasi Cepat
 
 ### Akses Login Admin
-* Buka `index.html#login-admin` (atau klik tautan akses admin di footer) untuk masuk ke `admin.html`.
-* Gunakan tombol **Logout** di bagian bawah sidebar `admin.html` untuk mengakhiri sesi.
+* Buka `index.html#login-admin` untuk masuk ke dashboard `admin.html`.
+* Klik tombol **Logout** di bagian bawah sidebar `admin.html` untuk keluar dan menghapus sesi.
 
 ### Menguji Intro Logo
-* Tambahkan parameter `?intro=1` pada alamat (`index.html?intro=1`) untuk menampilkan ulang layar intro.
-* Atau buka Console browser (`F12`) lalu jalankan `resetIntro()`.
-* Klik layar, tombol **Lewati**, atau tekan `Esc` untuk melewati animasi intro.
-* Durasi diatur melalui variabel `HOLD` (`1900` ms) dan `SLIDE` (`1100` ms) di `script.js`.
+* Tambahkan `?intro=1` pada URL (`index.html?intro=1`) untuk memunculkan layar intro kapan saja.
+* Atau buka Console (`F12`) lalu jalankan `resetIntro()`.
+* Klik layar, tombol **Lewati**, atau tekan `Esc` untuk melewati intro.
+* Durasi diatur pada konstanta `HOLD` (`1900` ms) dan `SLIDE` (`1100` ms) di `script.js`.
 
 ### Mengganti Logo, Slideshow & Galeri
 * **Logo:** Timpa `images/logo.png` (PNG transparan rasio 1:1).
-* **Hero Slideshow:** Ganti file `images/slide1.jpeg` sampai `images/slide4.jpeg`.
-* **Galeri Kegiatan:** Ganti file `images/galeri-1.jpg` sampai `images/galeri-6.jpg`, atau unggah langsung melalui tab **Galeri** di `admin.html`.
+* **Hero Slideshow:** Timpa `images/slide1.jpeg` sampai `images/slide4.jpeg`.
+* **Galeri Kegiatan:** Timpa `images/galeri-1.jpg` sampai `images/galeri-6.jpg`, atau unggah langsung lewat tab **Galeri & Kegiatan** di `admin.html`.
 
 ### Mengganti Data & Foto Guru
-* **Via Dashboard Admin (Disarankan):** Masuk ke `admin.html` → tab **Guru & Staf** untuk menambah, mengubah jabatan, pendidikan, kutipan, atau mengunggah foto baru secara langsung.
+* **Via Dashboard Admin (Disarankan):** Buka `admin.html` → tab **Guru & Staf** untuk menambah, mengedit jabatan/pendidikan, atau mengunggah foto baru.
 * **Via File Statis:** Simpan foto potret rasio **4:5** (wajah di posisi *center top*) di folder `images/` dengan nama `guru-1.jpg` sampai `guru-12.jpg` sebagai aset default bawaan.
 
 ### Mengganti Ikon
-* Ikon halaman publik didefinisikan di sprite SVG bagian atas `index.html` (`<symbol id="i-nama">`) dan dipanggil dengan `<svg class="i"><use href="#i-nama"/></svg>`.
-* Ikon dashboard admin dipetakan otomatis oleh `assets/js/admin-ui.js`.
+* Ikon halaman beranda didefinisikan di sprite SVG bagian atas `index.html` (`<symbol id="i-nama">`) dan dipanggil dengan `<svg class="i"><use href="#i-nama"/></svg>`.
+* Ikon dashboard admin dikonversi otomatis ke SVG lokal oleh `assets/js/admin-ui.js`.
 
 ### Integrasi Back-End (MySQL / REST API)
-* Seluruh operasi baca/tulis data melewati `window.KindergartenDB` di `assets/js/db.js` dan memicu event `kindergarten_db_updated`.
-* Untuk menghubungkan ke server Back-End, cukup atur endpoint API pada `window.BA_BACKEND_API_URL` di `assets/js/db.js` tanpa perlu mengubah file HTML maupun logika UI.
+* Seluruh baca/tulis data dipusatkan di `assets/js/db.js` (`window.KindergartenDB`).
+* Saat API Back-End siap, integrasi cukup dipasang pada `assets/js/db.js` tanpa perlu mengubah struktur HTML maupun logika antarmuka di `index.html`, `ppdb_form.html`, dan `admin.html`.
